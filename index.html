@@ -854,6 +854,7 @@
     </div>
 
     <p class="status" id="profile-status" role="status" aria-live="polite"></p>
+    <p class="hint">GodDive loads <code>profile.json</code> from <code>~/Library/Application Support/app.goddive.mac/voice/</code> when it starts listening, and logs how close each thing it hears is to it.</p>
 
     <div class="import-row">
       <span class="file-import">
@@ -1330,7 +1331,7 @@
     a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-    say(profileStatus, 'Saved whisperglow-voice-profile.json. GodDive reads that file from its voice folder.', 'good');
+    say(profileStatus, 'Saved whisperglow-voice-profile.json. Name it profile.json in the GodDive voice folder and GodDive will compare what it hears against it.', 'good');
   }
 
   function copyProfile(p) {
