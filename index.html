@@ -543,6 +543,19 @@
     font-size: var(--text-xs);
   }
 
+  .folder-row {
+    margin-top: var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .folder-row .hint {
+    flex: 1 1 16rem;
+    font-size: var(--text-xs);
+  }
+
   .import-row {
     margin-top: var(--space-5);
     padding-top: var(--space-5);
@@ -890,6 +903,11 @@
       <span class="hint">Stored inside the profile file, so anything that reads it knows whose voice this is.</span>
     </div>
 
+    <div class="folder-row">
+      <button class="ghost" id="folder-btn" type="button">Connect the GodDive folder</button>
+      <span class="hint" id="folder-note">Pick the voice folder once and every save writes <code>profile.json</code> straight into it, named and all.</span>
+    </div>
+
     <div class="actions">
       <button class="primary" id="save-btn" type="button">Save profile.json</button>
       <button class="ghost" id="copy-btn" type="button">Copy for GodDive</button>
@@ -1003,6 +1021,8 @@
   var profileStatus = $('profile-status');
   var saveBtn = $('save-btn');
   var nameEl = $('profile-name');
+  var folderBtn = $('folder-btn');
+  var folderNote = $('folder-note');
   var copyBtn = $('copy-btn');
   var forgetBtn = $('forget-btn');
   var importInput = $('import-input');
@@ -1396,6 +1416,132 @@
     say(profileStatus, 'Saved profile.json for ' + who + '. Move it into the GodDive voice folder and GodDive will answer only that voice.', 'good');
   }
 
+  // ---- writing straight into the voice folder ------------------------------
+  //
+  // Chrome can hand a page a real folder handle, so the profile can land in
+  // the GodDive voice folder without a download and a drag. The handle lives in
+  // IndexedDB because localStorage cannot hold one, and the browser may ask
+  // again for permission on a later visit, which is why every write says so
+  // plainly before falling back to the download.
+
+  var folderHandle = null;
+  var folderName = '';
+  var saveTimer = null;
+
+  function folderDb() {
+    return new Promise(function (resolve, reject) {
+      if (!window.indexedDB) { reject(new Error('this browser cannot keep a folder')); return; }
+      var request = indexedDB.open('whisperglow-folders', 1);
+      request.onupgradeneeded = function () {
+        if (!request.result.objectStoreNames.contains('handles')) request.result.createObjectStore('handles');
+      };
+      request.onsuccess = function () { resolve(request.result); };
+      request.onerror = function () { reject(request.error); };
+    });
+  }
+
+  function folderRemember(handle) {
+    return folderDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction('handles', 'readwrite');
+        if (handle) tx.objectStore('handles').put(handle, 'voice-folder');
+        else tx.objectStore('handles').delete('voice-folder');
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { reject(tx.error); };
+      });
+    });
+  }
+
+  function folderRecall() {
+    return folderDb().then(function (db) {
+      return new Promise(function (resolve) {
+        var request = db.transaction('handles', 'readonly').objectStore('handles').get('voice-folder');
+        request.onsuccess = function () { resolve(request.result || null); };
+        request.onerror = function () { resolve(null); };
+      });
+    }).catch(function () { return null; });
+  }
+
+  function folderAllowed(handle, ask) {
+    if (!handle || !handle.queryPermission) return Promise.resolve(false);
+    var options = { mode: 'readwrite' };
+    return handle.queryPermission(options).then(function (state) {
+      if (state === 'granted') return true;
+      if (!ask || !handle.requestPermission) return false;
+      return handle.requestPermission(options).then(function (next) { return next === 'granted'; });
+    }).catch(function () { return false; });
+  }
+
+  function folderSay(text) {
+    folderNote.textContent = text;
+  }
+
+  function writeProfile(p, ask) {
+    if (!folderHandle) return Promise.resolve(false);
+    var handle = folderHandle;
+    return folderAllowed(handle, ask).then(function (allowed) {
+      if (!allowed) return false;
+      return handle.getFileHandle('profile.json', { create: true })
+        .then(function (entry) { return entry.createWritable(); })
+        .then(function (stream) {
+          return stream.write(profileFile(p)).then(function () { return stream.close(); });
+        })
+        .then(function () {
+          var who = p.label ? '"' + p.label + '"' : 'your voice';
+          say(profileStatus, 'Wrote profile.json for ' + who + ' into ' + folderName + '. GodDive reads it at startup.', 'good');
+          return true;
+        });
+    }).catch(function (err) {
+      say(profileStatus, 'Could not write to ' + folderName + ': ' + (err && err.message ? err.message : 'the folder refused') + '. Save profile.json still downloads a copy.', 'error');
+      return false;
+    });
+  }
+
+  function autoSave(p) {
+    if (!p || !folderHandle) return;
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { writeProfile(p, false); }, 800);
+  }
+
+  function connectFolder() {
+    if (!window.showDirectoryPicker) {
+      say(profileStatus, 'This browser cannot write to a folder. Use Save profile.json and move the file into the voice folder.', 'error');
+      return;
+    }
+    window.showDirectoryPicker({ id: 'goddive-voice', mode: 'readwrite' }).then(function (handle) {
+      folderHandle = handle;
+      folderName = handle.name;
+      folderBtn.textContent = 'Change folder';
+      folderSay('Saving into ' + folderName + ' automatically. Point it at the voice folder GodDive reads.');
+      return folderRemember(handle).then(function () { return writeProfile(profile, true); });
+    }).catch(function (err) {
+      if (err && err.name === 'AbortError') return;
+      say(profileStatus, 'Could not open a folder: ' + (err && err.message ? err.message : 'unknown reason'), 'error');
+    });
+  }
+
+  // A remembered folder only comes back with permission already granted on the
+  // same visit; otherwise the next click renews it, so say which one it is
+  // rather than pretending the writes are running.
+  function rememberFolder() {
+    if (!window.showDirectoryPicker) {
+      folderBtn.disabled = true;
+      folderSay('This browser cannot write to a folder. Save profile.json downloads the file instead; move it into the GodDive voice folder.');
+      return;
+    }
+    folderRecall().then(function (handle) {
+      if (!handle) return;
+      folderHandle = handle;
+      folderName = handle.name;
+      folderBtn.textContent = 'Change folder';
+      return folderAllowed(handle, false).then(function (allowed) {
+        folderSay(allowed
+          ? 'Saving into ' + folderName + ' automatically.'
+          : 'Folder ' + folderName + ' is remembered. Press Save profile.json once to renew permission, then saves run on their own.');
+      });
+    });
+  }
+
   function copyProfile(p) {
     var text = profileFile(p);
     function fallback() {
@@ -1515,6 +1661,7 @@
       return;
     }
     renderProfile(next);
+    autoSave(next);
     say(enrolStatus, 'Profile built from three takes.', 'good');
     profilePanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -1619,6 +1766,7 @@
     if (!profile) return;
     profile.label = nameEl.value.trim();
     store(profile);
+    autoSave(profile);
     if (profile.label) say(profileStatus, 'This profile is called "' + profile.label + '". Save it to give other apps the name too.', 'good');
     else say(profileStatus, '');
   });
@@ -1628,8 +1776,15 @@
   });
 
   saveBtn.addEventListener('click', function () {
-    if (profile) saveFile(profile);
+    if (!profile) return;
+    // A connected folder is the better route: the browser may want one click to
+    // renew permission, and only a failed write falls back to the download.
+    writeProfile(profile, true).then(function (written) {
+      if (!written) saveFile(profile);
+    });
   });
+
+  folderBtn.addEventListener('click', connectFolder);
 
   copyBtn.addEventListener('click', function () {
     if (profile) copyProfile(profile);
@@ -1683,6 +1838,7 @@
   syncTakes();
   scope(enrolScope);
   ping();
+  rememberFolder();
 })();
 </script>
 </body>
