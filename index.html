@@ -516,6 +516,33 @@
     color: var(--ink);
   }
 
+  .name-row {
+    margin-top: var(--space-5);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .name-row label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+  }
+
+  .name-row input[type='text'] {
+    flex: 1 1 12rem;
+    width: auto;
+    min-width: 0;
+  }
+
+  .name-row .hint {
+    flex-basis: 100%;
+    font-size: var(--text-xs);
+  }
+
   .import-row {
     margin-top: var(--space-5);
     padding-top: var(--space-5);
@@ -699,7 +726,8 @@
     margin-bottom: var(--space-2);
   }
 
-  input[type='url'] {
+  input[type='url'],
+  input[type='text'] {
     width: 100%;
     background: var(--bg-deep);
     border: 1px solid var(--line);
@@ -711,7 +739,8 @@
     transition: border-color var(--fast);
   }
 
-  input[type='url']:hover { border-color: var(--line-bright); }
+  input[type='url']:hover,
+  input[type='text']:hover { border-color: var(--line-bright); }
 
   /* notes */
   .notes {
@@ -849,14 +878,20 @@
 
     <dl class="stats" id="profile-stats"></dl>
 
+    <div class="name-row">
+      <label for="profile-name">Name this voice</label>
+      <input id="profile-name" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Your name">
+      <span class="hint">Stored inside the profile file, so anything that reads it knows whose voice this is.</span>
+    </div>
+
     <div class="actions">
-      <button class="primary" id="save-btn" type="button">Save profile file</button>
+      <button class="primary" id="save-btn" type="button">Save profile.json</button>
       <button class="ghost" id="copy-btn" type="button">Copy for GodDive</button>
       <button class="quiet" id="forget-btn" type="button">Forget profile</button>
     </div>
 
     <p class="status" id="profile-status" role="status" aria-live="polite"></p>
-    <p class="hint">GodDive loads <code>profile.json</code> from <code>~/Library/Application Support/app.goddive.mac/voice/</code> when it starts listening, and logs how close each thing it hears is to it.</p>
+    <p class="hint">GodDive loads <code>profile.json</code> from <code>~/Library/Application Support/app.goddive.mac/voice/</code> when it starts listening, and answers only what scores as that voice.</p>
 
     <div class="import-row">
       <span class="file-import">
@@ -961,6 +996,7 @@
   var profileStats = $('profile-stats');
   var profileStatus = $('profile-status');
   var saveBtn = $('save-btn');
+  var nameEl = $('profile-name');
   var copyBtn = $('copy-btn');
   var forgetBtn = $('forget-btn');
   var importInput = $('import-input');
@@ -1287,6 +1323,8 @@
       copyBtn.disabled = true;
       forgetBtn.disabled = true;
       checkBtn.disabled = true;
+      nameEl.value = '';
+      nameEl.disabled = true;
       say(profileStatus, 'Nothing yet. Record three takes and the fingerprint appears here.');
       say(checkStatus, 'Record a profile first.');
       return;
@@ -1294,14 +1332,18 @@
     saveBtn.disabled = false;
     copyBtn.disabled = false;
     forgetBtn.disabled = false;
+    nameEl.disabled = false;
+    nameEl.value = p.label || '';
     drawFingerprint(p.fingerprint);
     var created = p.created ? new Date(p.created) : null;
-    var rows = [
+    var rows = [];
+    if (p.label) rows.push(['name', p.label]);
+    rows.push(
       ['takes', p.takes || 3],
       ['pitch', Math.round(p.pitch_hz) + ' Hz'],
       ['signal to noise', Math.round(p.snr_db) + ' dB'],
       ['saved', created ? created.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'this session']
-    ];
+    );
     profileStats.innerHTML = '';
     rows.forEach(function (row) {
       var wrap = document.createElement('div');
@@ -1337,12 +1379,15 @@
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'whisperglow-voice-profile.json';
+    // The name GodDive looks for, so the file can be dropped straight into the
+    // voice folder instead of being renamed first.
+    a.download = 'profile.json';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-    say(profileStatus, 'Saved whisperglow-voice-profile.json. Name it profile.json in the GodDive voice folder and GodDive will compare what it hears against it.', 'good');
+    var who = p.label ? '"' + p.label + '"' : 'your voice';
+    say(profileStatus, 'Saved profile.json for ' + who + '. Move it into the GodDive voice folder and GodDive will answer only that voice.', 'good');
   }
 
   function copyProfile(p) {
@@ -1456,7 +1501,7 @@
       takes: takes.length,
       pitch_hz: takes.reduce(function (n, t) { return n + t.pitch_hz; }, 0) / takes.length,
       snr_db: takes.reduce(function (n, t) { return n + t.snr_db; }, 0) / takes.length,
-      label: '',
+      label: (profile && profile.label) || '',
       fingerprint: averageFingerprints(takes.map(function (t) { return t.fingerprint; }))
     };
     if (!store(next)) {
@@ -1561,6 +1606,20 @@
   });
 
   // ---- buttons -------------------------------------------------------------
+
+  // Typing only saves the name; the stats redraw on blur so the caret is never
+  // pulled around while the name is still being typed.
+  nameEl.addEventListener('input', function () {
+    if (!profile) return;
+    profile.label = nameEl.value.trim();
+    store(profile);
+    if (profile.label) say(profileStatus, 'This profile is called "' + profile.label + '". Save it to give other apps the name too.', 'good');
+    else say(profileStatus, '');
+  });
+
+  nameEl.addEventListener('change', function () {
+    if (profile) renderProfile(profile);
+  });
 
   saveBtn.addEventListener('click', function () {
     if (profile) saveFile(profile);
