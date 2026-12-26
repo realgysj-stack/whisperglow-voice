@@ -742,6 +742,12 @@
   input[type='url']:hover,
   input[type='text']:hover { border-color: var(--line-bright); }
 
+  /* The name field is only usable once there is a profile to name. */
+  input[type='text']:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
   /* notes */
   .notes {
     margin-top: var(--space-12);
