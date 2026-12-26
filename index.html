@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhisperGlow — enrol your voice</title>
+<meta name="description" content="Record your voice in the browser, enrol a fingerprint with WhisperGlow, then check whether a new recording is you.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Work+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+    --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+    --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+    --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+    --space-20: 5rem;
+
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-xl: 1rem;
+    --radius-full: 9999px;
+
+    --transition-interactive: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    --content-narrow: 720px;
+  }
+
+  :root, [data-theme='dark'] {
+    --color-bg: #14130f;
+    --color-surface: #1a1915;
+    --color-surface-2: #201f1a;
+    --color-surface-offset: #171612;
+    --color-divider: #2a2823;
+    --color-border: #38362f;
+
+    --color-text: #eeebe2;
+    --color-text-muted: #a3a094;
+    --color-text-faint: #6d6a60;
+
+    --color-primary: #f0b93a;
+    --color-primary-hover: #ffd166;
+    --color-primary-active: #d99e1f;
+    --color-primary-ink: #17140b;
+
+    --color-success: #8fd06a;
+    --color-error: #f2809a;
+
+    --shadow-lg: 0 24px 60px oklch(0 0 0 / 0.45);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme]) {
+      --color-bg: #f6f3ea;
+      --color-surface: #fbf9f3;
+      --color-surface-2: #ffffff;
+      --color-surface-offset: #efece2;
+      --color-divider: #e0dcd0;
+      --color-border: #cfcabd;
+      --color-text: #1d1b15;
+      --color-text-muted: #5f5c52;
+      --color-text-faint: #8d8a7f;
+      --color-primary: #8a5a00;
+      --color-primary-hover: #6d4700;
+      --color-primary-active: #543700;
+      --color-primary-ink: #fffdf7;
+      --color-success: #3f7a22;
+      --color-error: #a12c55;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-family: 'Work Sans', 'Helvetica Neue', sans-serif;
+    font-size: var(--text-base);
+    line-height: 1.6;
+    color: var(--color-text);
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in oklab, var(--color-primary) 12%, transparent), transparent),
+      var(--color-bg);
+    padding: var(--space-8) var(--space-4) var(--space-16);
+  }
+
+  .wrap { max-width: var(--content-narrow); margin: 0 auto; }
+
+  header { margin-bottom: var(--space-10); }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+    margin-bottom: var(--space-3);
+  }
+
+  h1 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-weight: 400;
+    font-size: var(--text-xl);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  h1 em { font-style: italic; color: var(--color-primary); }
+
+  .lede {
+    margin-top: var(--space-3);
+    color: var(--color-text-muted);
+    max-width: 60ch;
+  }
+
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+    margin-bottom: var(--space-5);
+  }
+
+  .card h2 {
+    font-size: var(--text-lg);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    margin-bottom: var(--space-2);
+  }
+
+  .card p.hint {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    max-width: 62ch;
+  }
+
+  .step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6em;
+    height: 1.6em;
+    margin-right: var(--space-2);
+    border-radius: var(--radius-full);
+    background: color-mix(in oklab, var(--color-primary) 18%, transparent);
+    color: var(--color-primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-sm);
+    vertical-align: 0.08em;
+  }
+
+  label.field {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+    margin-bottom: var(--space-2);
+  }
+
+  input[type='url'], input[type='range'] { width: 100%; }
+
+  input[type='range'] {
+    accent-color: var(--color-primary);
+    height: 1.5rem;
+    cursor: pointer;
+  }
+
+  input[type='url'] {
+    background: var(--color-surface-offset);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    transition: border-color var(--transition-interactive);
+  }
+
+  input[type='url']:focus { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-top: var(--space-4); }
+
+  button {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-full);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background var(--transition-interactive), color var(--transition-interactive), border-color var(--transition-interactive), opacity var(--transition-interactive);
+  }
+
+  button.primary { background: var(--color-primary); color: var(--color-primary-ink); }
+  button.primary:hover:not(:disabled) { background: var(--color-primary-hover); }
+  button.ghost {
+    background: transparent;
+    border-color: var(--color-border);
+    color: var(--color-text);
+  }
+  button.ghost:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); }
+  button.danger { background: transparent; border-color: var(--color-border); color: var(--color-text-muted); }
+  button.danger:hover:not(:disabled) { color: var(--color-error); border-color: var(--color-error); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+
+  .meter {
+    position: relative;
+    height: 8px;
+    margin-top: var(--space-4);
+    border-radius: var(--radius-full);
+    background: var(--color-surface-offset);
+    overflow: hidden;
+  }
+
+  .meter .fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0%;
+    background: linear-gradient(90deg, var(--color-primary-active), var(--color-primary));
+    border-radius: var(--radius-full);
+    transition: width 80ms linear;
+  }
+
+  .status {
+    margin-top: var(--space-3);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    min-height: 1.6em;
+  }
+
+  .status.error { color: var(--color-error); }
+  .status.good { color: var(--color-success); }
+
+  .takes {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  .take {
+    flex: 1;
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    color: var(--color-text-faint);
+    text-align: center;
+  }
+
+  .take.done {
+    border-style: solid;
+    border-color: color-mix(in oklab, var(--color-success) 50%, var(--color-border));
+    color: var(--color-success);
+    background: color-mix(in oklab, var(--color-success) 8%, transparent);
+  }
+
+  .verdict {
+    margin-top: var(--space-4);
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-2);
+    display: none;
+  }
+
+  .verdict.show { display: block; }
+
+  .verdict .score {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xl);
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .verdict .answer {
+    font-size: var(--text-lg);
+    font-family: 'Instrument Serif', Georgia, serif;
+    margin-bottom: var(--space-1);
+  }
+
+  .verdict.match { border-color: color-mix(in oklab, var(--color-success) 45%, var(--color-border)); }
+  .verdict.match .score, .verdict.match .answer { color: var(--color-success); }
+  .verdict.nomatch { border-color: color-mix(in oklab, var(--color-error) 40%, var(--color-border)); }
+  .verdict.nomatch .score, .verdict.nomatch .answer { color: var(--color-error); }
+
+  dl.detail {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-4);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+  }
+
+  dl.detail dt { color: var(--color-text-faint); }
+  dl.detail dd { color: var(--color-text); }
+
+  .profile-note {
+    margin-top: var(--space-4);
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-offset);
+    border-left: 2px solid var(--color-primary);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    display: none;
+  }
+
+  .profile-note.show { display: block; }
+
+  .footer-note {
+    margin-top: var(--space-8);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    border-top: 1px solid var(--color-divider);
+    padding-top: var(--space-5);
+  }
+
+  .footer-note h2 {
+    font-size: var(--text-sm);
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-text-faint);
+    margin-bottom: var(--space-3);
+  }
+
+  .footer-note ul { margin: var(--space-3) 0 0 var(--space-5); }
+  .footer-note li { margin-bottom: var(--space-2); max-width: 68ch; }
+
+  a { color: var(--color-primary); }
+
+  @media (max-width: 560px) {
+    .card { padding: var(--space-5); }
+    .row button { flex: 1 1 100%; }
+    dl.detail { grid-template-columns: 1fr; gap: var(--space-1); }
+    dl.detail dd { margin-bottom: var(--space-2); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">WhisperGlow · voice enrolment</div>
+    <h1>Teach it your voice, then <em>check</em> whether it's you.</h1>
+    <p class="lede">Record three short takes. Each one is sent to the WhisperGlow service, which returns a 38-number fingerprint of your voice. The three are averaged into one profile that stays in this browser, and later recordings are scored against it.</p>
+  </header>
+
+  <section class="card" aria-labelledby="service-h">
+    <h2 id="service-h">The service</h2>
+    <p class="hint">The page runs on GitHub Pages, which serves files and nothing else, so all the audio analysis happens on the WhisperGlow service. Free instances sleep when idle, so the first request after a quiet spell can take half a minute.</p>
+    <div style="margin-top: var(--space-4)">
+      <label class="field" for="endpoint">Endpoint</label>
+      <input type="url" id="endpoint" value="https://whisperglow.onrender.com" spellcheck="false" autocomplete="off">
+    </div>
+    <div class="row">
+      <button class="ghost" id="ping">Test connection</button>
+      <span class="status" id="ping-status" role="status"></span>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="enrol-h">
+    <h2 id="enrol-h"><span class="step">1</span>Record three takes</h2>
+    <p class="hint" id="enrol-hint">Speak normally for about four seconds. Vary the wording between takes, and keep the microphone where it will be when you use this for real.</p>
+    <div class="row">
+      <button class="primary" id="enrol-btn">Record take 1</button>
+      <button class="danger" id="reset-btn">Start over</button>
+    </div>
+    <div class="meter" aria-hidden="true"><div class="fill" id="enrol-meter"></div></div>
+    <div class="takes" id="takes">
+      <div class="take" data-i="0">take 1</div>
+      <div class="take" data-i="1">take 2</div>
+      <div class="take" data-i="2">take 3</div>
+    </div>
+    <p class="status" id="enrol-status" role="status"></p>
+    <div class="profile-note" id="profile-note"></div>
+  </section>
+
+  <section class="card" aria-labelledby="check-h">
+    <h2 id="check-h"><span class="step">2</span>Check a recording against it</h2>
+    <p class="hint">One take, scored against the profile. The number is cosine similarity between two fingerprints: 1.000 is identical, and the threshold below is where the measurements put the balance point between same and different voices.</p>
+    <div class="row">
+      <button class="primary" id="check-btn" disabled>Record and check</button>
+    </div>
+    <div class="meter" aria-hidden="true"><div class="fill" id="check-meter"></div></div>
+    <p class="status" id="check-status" role="status"></p>
+    <div style="margin-top: var(--space-4)">
+      <label class="field" for="match">Threshold <span id="match-value" style="color: var(--color-primary)">0.97</span></label>
+      <input type="range" id="match" min="0.80" max="0.995" step="0.005" value="0.97">
+    </div>
+    <div class="verdict" id="verdict">
+      <div class="answer" id="verdict-answer"></div>
+      <div class="score" id="verdict-score"></div>
+      <dl class="detail" id="verdict-detail"></dl>
+    </div>
+  </section>
+
+  <section class="footer-note">
+    <h2>What this does and doesn't do</h2>
+    <ul>
+      <li>Nothing is uploaded anywhere except to the WhisperGlow service, which computes numbers and keeps nothing: no audio is stored on the server, and your profile lives in this browser's local storage.</li>
+      <li>This is enrolment, not training. Your three takes are averaged into one fingerprint; no model learns from them, and the engine is the same for everyone.</li>
+      <li>The threshold comes from measurements on fourteen recorded voices, where 0.969 was the point where the two kinds of mistake balanced. Your microphone, room and accent are not in that set, so watch the similarity numbers for a few checks and move the threshold if your own scores sit somewhere else.</li>
+      <li>It compares two recordings you supply. It does not identify anyone, and it should not be used as a security control: a recording can be replayed.</li>
+      <li>It describes a voice, it does not imitate one. Making audio that sounds like a particular person is speech synthesis, which needs a different model and a server to run it.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var TARGET_RATE = 16000;
+  var TAKE_MS = 5000;
+  var TAKES_NEEDED = 3;
+  var STORE_KEY = 'whisperglow.profile.v1';
+  var ENDPOINT_KEY = 'whisperglow.endpoint.v1';
+
+  var endpointEl = document.getElementById('endpoint');
+  var pingBtn = document.getElementById('ping');
+  var pingStatus = document.getElementById('ping-status');
+
+  var enrolBtn = document.getElementById('enrol-btn');
+  var resetBtn = document.getElementById('reset-btn');
+  var enrolMeter = document.getElementById('enrol-meter');
+  var enrolStatus = document.getElementById('enrol-status');
+  var takesEl = document.getElementById('takes');
+  var profileNote = document.getElementById('profile-note');
+
+  var checkBtn = document.getElementById('check-btn');
+  var checkMeter = document.getElementById('check-meter');
+  var checkStatus = document.getElementById('check-status');
+  var matchEl = document.getElementById('match');
+  var matchValue = document.getElementById('match-value');
+  var verdictEl = document.getElementById('verdict');
+  var verdictAnswer = document.getElementById('verdict-answer');
+  var verdictScore = document.getElementById('verdict-score');
+  var verdictDetail = document.getElementById('verdict-detail');
+
+  var takes = [];
+  var busy = false;
+
+  function say(el, text, kind) {
+    el.textContent = text || '';
+    el.className = 'status' + (kind ? ' ' + kind : '');
+  }
+
+  function base() {
+    return endpointEl.value.trim().replace(/\/+$/, '');
+  }
+
+  // ---- profile storage -----------------------------------------------------
+
+  function loadProfile() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return null;
+      var p = JSON.parse(raw);
+      if (!p || !Array.isArray(p.fingerprint) || p.fingerprint.length !== 38) return null;
+      return p;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveProfile(p) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(p));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showProfile(p) {
+    if (!p) {
+      profileNote.className = 'profile-note';
+      profileNote.textContent = '';
+      checkBtn.disabled = true;
+      return;
+    }
+    var when = new Date(p.created);
+    profileNote.className = 'profile-note show';
+    profileNote.textContent = 'Profile saved: ' + p.takes + ' takes, average pitch ' +
+      Math.round(p.pitch_hz) + ' Hz, ' + when.toLocaleDateString() + ' at ' +
+      when.toLocaleTimeString() + '. About ' + Math.round(p.snr_db) + ' dB signal to noise.';
+    checkBtn.disabled = false;
+    for (var i = 0; i < TAKES_NEEDED; i++) {
+      takesEl.children[i].className = 'take done';
+      takesEl.children[i].textContent = 'take ' + (i + 1) + ' ✓';
+    }
+    takes = [1, 2, 3];
+    enrolBtn.textContent = 'Record again to replace';
+  }
+
+  // ---- audio capture -------------------------------------------------------
+
+  var audioCtx = null;
+  var stream = null;
+
+  function ensureStream() {
+    if (stream) return Promise.resolve(stream);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return Promise.reject(new Error('This browser cannot record. Try Chrome, Safari or Firefox over https.'));
+    }
+    return navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    }).then(function (s) {
+      stream = s;
+      return s;
+    });
+  }
+
+  function record(meterEl) {
+    return ensureStream().then(function (s) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var source = audioCtx.createMediaStreamSource(s);
+      var node = audioCtx.createScriptProcessor(4096, 1, 1);
+      var chunks = [];
+      var started = audioCtx.currentTime;
+      var stopped = false;
+
+      return new Promise(function (resolve, reject) {
+        node.onaudioprocess = function (ev) {
+          if (stopped) return;
+          var input = ev.inputBuffer.getChannelData(0);
+          chunks.push(new Float32Array(input));
+          var elapsed = audioCtx.currentTime - started;
+          var ratio = Math.min(1, elapsed * 1000 / TAKE_MS);
+          meterEl.style.width = (ratio * 100).toFixed(1) + '%';
+          if (elapsed * 1000 >= TAKE_MS) finish();
+        };
+
+        function finish() {
+          if (stopped) return;
+          stopped = true;
+          try { node.disconnect(); } catch (e) {}
+          try { source.disconnect(); } catch (e) {}
+          meterEl.style.width = '0%';
+          var total = chunks.reduce(function (n, c) { return n + c.length; }, 0);
+          var all = new Float32Array(total);
+          var at = 0;
+          chunks.forEach(function (c) { all.set(c, at); at += c.length; });
+          resolve({ samples: all, rate: audioCtx.sampleRate });
+        }
+
+        node.connect(audioCtx.destination);
+        source.connect(node);
+        setTimeout(finish, TAKE_MS + 400);
+        window.__wgStop = finish;
+      });
+    });
+  }
+
+  function resample(samples, fromRate) {
+    if (fromRate === TARGET_RATE) return samples;
+    var ratio = fromRate / TARGET_RATE;
+    var length = Math.floor(samples.length / ratio);
+    var out = new Float32Array(length);
+    for (var i = 0; i < length; i++) {
+      var pos = i * ratio;
+      var lo = Math.floor(pos);
+      var hi = Math.min(lo + 1, samples.length - 1);
+      var frac = pos - lo;
+      out[i] = samples[lo] * (1 - frac) + samples[hi] * frac;
+    }
+    return out;
+  }
+
+  function encodeWav(samples, rate) {
+    var buffer = new ArrayBuffer(44 + samples.length * 2);
+    var view = new DataView(buffer);
+    function str(offset, text) {
+      for (var i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+    }
+    str(0, 'RIFF');
+    view.setUint32(4, 36 + samples.length * 2, true);
+    str(8, 'WAVE');
+    str(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, rate, true);
+    view.setUint32(28, rate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    str(36, 'data');
+    view.setUint32(40, samples.length * 2, true);
+    var offset = 44;
+    for (var i = 0; i < samples.length; i++) {
+      var s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      offset += 2;
+    }
+    return new Blob([view], { type: 'audio/wav' });
+  }
+
+  // ---- talking to the service ---------------------------------------------
+
+  function call(path, blob) {
+    var url = base() + path;
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'audio/wav' },
+      body: blob
+    }).then(function (res) {
+      return res.json().catch(function () { return { error: 'unreadable reply, status ' + res.status }; })
+        .then(function (body) {
+          if (!res.ok) throw new Error(body.error || ('status ' + res.status));
+          return body;
+        });
+    }).catch(function (err) {
+      if (err instanceof TypeError) {
+        throw new Error('Could not reach the service. It may be waking up, or the endpoint is wrong.');
+      }
+      throw err;
+    });
+  }
+
+  function describe(result) {
+    return {
+      pitch_hz: result.pitch_hz,
+      snr_db: result.snr_db,
+      speakers: result.speakers,
+      speech_seconds: result.speech_seconds,
+      duration: result.duration,
+      fingerprint: result.fingerprint
+    };
+  }
+
+  function averageFingerprints(list) {
+    var sum = new Array(38).fill(0);
+    list.forEach(function (fp) {
+      for (var i = 0; i < 38; i++) sum[i] += fp[i];
+    });
+    var mean = sum.map(function (x) { return x / list.length; });
+    var norm = Math.sqrt(mean.reduce(function (n, x) { return n + x * x; }, 0)) || 1;
+    return mean.map(function (x) { return x / norm; });
+  }
+
+  // ---- enrolment -----------------------------------------------------------
+
+  function refreshTakes() {
+    for (var i = 0; i < TAKES_NEEDED; i++) {
+      var el = takesEl.children[i];
+      if (i < takes.length) {
+        el.className = 'take done';
+        el.textContent = 'take ' + (i + 1) + ' ✓';
+      } else {
+        el.className = 'take';
+        el.textContent = 'take ' + (i + 1);
+      }
+    }
+    enrolBtn.textContent = takes.length >= TAKES_NEEDED ? 'Record again to replace' : 'Record take ' + (takes.length + 1);
+  }
+
+  function finishProfile() {
+    var pitch = takes.reduce(function (n, t) { return n + t.pitch_hz; }, 0) / takes.length;
+    var snr = takes.reduce(function (n, t) { return n + t.snr_db; }, 0) / takes.length;
+    var profile = {
+      created: new Date().toISOString(),
+      takes: takes.length,
+      pitch_hz: pitch,
+      snr_db: snr,
+      fingerprint: averageFingerprints(takes.map(function (t) { return t.fingerprint; }))
+    };
+    if (!saveProfile(profile)) {
+      say(enrolStatus, 'Recorded, but this browser refused to store the profile. Private windows often do.', 'error');
+      return;
+    }
+    showProfile(profile);
+    say(enrolStatus, 'Profile saved from ' + takes.length + ' takes. Check a recording below.', 'good');
+  }
+
+  enrolBtn.addEventListener('click', function () {
+    if (busy) return;
+    busy = true;
+    var keep = takes.length >= TAKES_NEEDED;
+    if (keep) takes = [];
+    refreshTakes();
+    enrolBtn.disabled = true;
+    resetBtn.disabled = true;
+    say(enrolStatus, 'Recording for five seconds. Speak now.');
+    record(enrolMeter).then(function (audio) {
+      var mono = resample(audio.samples, audio.rate);
+      say(enrolStatus, 'Sending ' + (mono.length / TARGET_RATE).toFixed(1) + ' s of audio to the service.');
+      return call('/v1/voice', encodeWav(mono, TARGET_RATE));
+    }).then(function (result) {
+      if (!result.fingerprint || result.fingerprint.length !== 38) {
+        throw new Error('the service replied without a fingerprint');
+      }
+      if (result.speech_seconds < 0.6) {
+        throw new Error('almost no speech found in that take (' + result.speech_seconds.toFixed(2) + ' s). Try again, a little closer to the microphone.');
+      }
+      takes.push(describe(result));
+      refreshTakes();
+      say(enrolStatus, 'Take ' + takes.length + ' of ' + TAKES_NEEDED + ': ' +
+        Math.round(result.pitch_hz) + ' Hz, ' + Math.round(result.snr_db) + ' dB signal to noise, ' +
+        result.speech_seconds.toFixed(1) + ' s of speech.', 'good');
+      if (takes.length >= TAKES_NEEDED) finishProfile();
+    }).catch(function (err) {
+      say(enrolStatus, err.message, 'error');
+    }).then(function () {
+      busy = false;
+      enrolBtn.disabled = false;
+      resetBtn.disabled = false;
+    });
+  });
+
+  resetBtn.addEventListener('click', function () {
+    takes = [];
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    refreshTakes();
+    say(enrolStatus, 'Cleared. Record three takes to start again.');
+    showProfile(null);
+  });
+
+  // ---- checking ------------------------------------------------------------
+
+  matchEl.addEventListener('input', function () {
+    matchValue.textContent = Number(matchEl.value).toFixed(2);
+  });
+
+  checkBtn.addEventListener('click', function () {
+    if (busy) return;
+    var profile = loadProfile();
+    if (!profile) {
+      say(checkStatus, 'No profile saved yet. Record three takes first.', 'error');
+      return;
+    }
+    busy = true;
+    checkBtn.disabled = true;
+    verdictEl.className = 'verdict';
+    say(checkStatus, 'Recording for five seconds. Speak now.');
+    record(checkMeter).then(function (audio) {
+      var mono = resample(audio.samples, audio.rate);
+      var query = '/v1/voice?verify=' + profile.fingerprint.map(function (x) { return x.toFixed(5); }).join(',') +
+        '&match=' + encodeURIComponent(Number(matchEl.value).toFixed(3));
+      say(checkStatus, 'Comparing with your profile.');
+      return call(query, encodeWav(mono, TARGET_RATE));
+    }).then(function (result) {
+      if (!result.comparison) throw new Error('the service did not return a comparison');
+      var c = result.comparison;
+      verdictEl.className = 'verdict show ' + (c.same_speaker ? 'match' : 'nomatch');
+      verdictAnswer.textContent = c.same_speaker ? 'This is you, by the numbers' : 'This does not match your profile';
+      verdictScore.textContent = c.similarity.toFixed(3);
+      verdictDetail.innerHTML = '';
+      [
+        ['threshold', Number(matchEl.value).toFixed(3)],
+        ['pitch', Math.round(result.pitch_hz) + ' Hz'],
+        ['profile pitch', Math.round(profile.pitch_hz) + ' Hz'],
+        ['signal to noise', Math.round(result.snr_db) + ' dB'],
+        ['speech found', result.speech_seconds.toFixed(2) + ' s of ' + result.duration.toFixed(1) + ' s'],
+        ['voices heard', result.speakers]
+      ].forEach(function (pair) {
+        var dt = document.createElement('dt');
+        dt.textContent = pair[0];
+        var dd = document.createElement('dd');
+        dd.textContent = String(pair[1]);
+        verdictDetail.appendChild(dt);
+        verdictDetail.appendChild(dd);
+      });
+      say(checkStatus, 'Compared.', 'good');
+    }).catch(function (err) {
+      say(checkStatus, err.message, 'error');
+    }).then(function () {
+      busy = false;
+      checkBtn.disabled = false;
+    });
+  });
+
+  // ---- connection test -----------------------------------------------------
+
+  pingBtn.addEventListener('click', function () {
+    pingBtn.disabled = true;
+    say(pingStatus, 'Knocking. A sleeping instance can take half a minute to wake.');
+    fetch(base() + '/health')
+      .then(function (r) { return r.json(); })
+      .then(function (b) {
+        say(pingStatus, 'Awake: ' + b.engine + ' ' + b.version, 'good');
+      })
+      .catch(function () {
+        say(pingStatus, 'No answer. Check the address, or wait and try again.', 'error');
+      })
+      .then(function () { pingBtn.disabled = false; });
+  });
+
+  endpointEl.addEventListener('change', function () {
+    try { localStorage.setItem(ENDPOINT_KEY, base()); } catch (e) {}
+  });
+
+  // ---- start ---------------------------------------------------------------
+
+  try {
+    var saved = localStorage.getItem(ENDPOINT_KEY);
+    if (saved) endpointEl.value = saved;
+  } catch (e) {}
+
+  var existing = loadProfile();
+  if (existing) {
+    showProfile(existing);
+    say(enrolStatus, 'A profile from an earlier visit is loaded. Record again to replace it, or check a recording below.');
+  } else {
+    refreshTakes();
+  }
+})();
+</script>
+</body>
+</html>
