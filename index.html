@@ -572,7 +572,6 @@
         node.connect(audioCtx.destination);
         source.connect(node);
         setTimeout(finish, TAKE_MS + 400);
-        window.__wgStop = finish;
       });
     });
   }
