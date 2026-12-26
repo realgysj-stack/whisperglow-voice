@@ -402,6 +402,8 @@
 
   button:active:not(:disabled) { transform: translateY(1px); }
   button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .status + .hint { margin-top: 12px; }
   button:focus-visible, .button:focus-visible, input:focus-visible, .svc:focus-visible {
     outline: 2px solid var(--amber);
     outline-offset: 3px;
@@ -834,7 +836,7 @@
     <p class="status" id="enrol-status" role="status" aria-live="polite">Ready when you are.</p>
   </section>
 
-  <section class="panel" id="panel-profile" aria-labelledby="h-profile" hidden>
+  <section class="panel" id="panel-profile" aria-labelledby="h-profile">
     <div class="panel-head">
       <span class="num">02</span>
       <h2 id="h-profile">Your profile</h2>
@@ -1277,12 +1279,21 @@
   function renderProfile(p) {
     profile = p;
     if (!p) {
-      profilePanel.hidden = true;
+      // Keep the panel in place with an empty state: hiding it left a gap in the
+      // numbering, which read as a missing step rather than an empty one.
+      drawFingerprint(new Array(38).fill(0));
+      profileStats.innerHTML = '';
+      saveBtn.disabled = true;
+      copyBtn.disabled = true;
+      forgetBtn.disabled = true;
       checkBtn.disabled = true;
+      say(profileStatus, 'Nothing yet. Record three takes and the fingerprint appears here.');
       say(checkStatus, 'Record a profile first.');
       return;
     }
-    profilePanel.hidden = false;
+    saveBtn.disabled = false;
+    copyBtn.disabled = false;
+    forgetBtn.disabled = false;
     drawFingerprint(p.fingerprint);
     var created = p.created ? new Date(p.created) : null;
     var rows = [
