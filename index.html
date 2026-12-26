@@ -1,20 +1,21 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WhisperGlow — enrol your voice</title>
-<meta name="description" content="Record your voice in the browser, enrol a fingerprint with WhisperGlow, then check whether a new recording is you.">
+<title>WhisperGlow — voice enrolment</title>
+<meta name="description" content="Record your voice, build a fingerprint with WhisperGlow, save it, and check later recordings against it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Work+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
-    --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
-    --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
-    --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
-    --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+    --text-xs: clamp(0.75rem, 0.7rem + 0.2vw, 0.8125rem);
+    --text-sm: clamp(0.875rem, 0.82rem + 0.3vw, 0.9375rem);
+    --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+    --text-lg: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
+    --text-xl: clamp(1.6rem, 1.1rem + 2vw, 2.4rem);
+    --text-2xl: clamp(2.4rem, 1.4rem + 4vw, 4.2rem);
 
     --space-1: 0.25rem;
     --space-2: 0.5rem;
@@ -29,55 +30,58 @@
     --space-20: 5rem;
 
     --radius-sm: 0.375rem;
-    --radius-md: 0.5rem;
-    --radius-lg: 0.75rem;
-    --radius-xl: 1rem;
+    --radius-md: 0.625rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.5rem;
     --radius-full: 9999px;
 
-    --transition-interactive: 180ms cubic-bezier(0.16, 1, 0.3, 1);
-    --content-narrow: 720px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --fast: 160ms var(--ease);
+    --slow: 420ms var(--ease);
+    --shell: 780px;
   }
 
-  :root, [data-theme='dark'] {
-    --color-bg: #14130f;
-    --color-surface: #1a1915;
-    --color-surface-2: #201f1a;
-    --color-surface-offset: #171612;
-    --color-divider: #2a2823;
-    --color-border: #38362f;
-
-    --color-text: #eeebe2;
-    --color-text-muted: #a3a094;
-    --color-text-faint: #6d6a60;
-
-    --color-primary: #f0b93a;
-    --color-primary-hover: #ffd166;
-    --color-primary-active: #d99e1f;
-    --color-primary-ink: #17140b;
-
-    --color-success: #8fd06a;
-    --color-error: #f2809a;
-
-    --shadow-lg: 0 24px 60px oklch(0 0 0 / 0.45);
+  :root {
+    --bg: #0b0a08;
+    --bg-deep: #060605;
+    --surface: #131210;
+    --surface-2: #191713;
+    --surface-3: #201d18;
+    --line: #2b2822;
+    --line-bright: #3d382e;
+    --ink: #f4f0e6;
+    --ink-soft: #b6b0a2;
+    --ink-faint: #7d7869;
+    --amber: #f7bb47;
+    --amber-deep: #c98c17;
+    --amber-ink: #17120a;
+    --mint: #86e3a8;
+    --rose: #f8839b;
+    --glow: 0 0 0 1px rgba(247, 187, 71, 0.14), 0 24px 70px -30px rgba(247, 187, 71, 0.35);
+    --shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.9);
+    --grad-surface: linear-gradient(165deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0) 52%);
   }
 
   @media (prefers-color-scheme: light) {
-    :root:not([data-theme]) {
-      --color-bg: #f6f3ea;
-      --color-surface: #fbf9f3;
-      --color-surface-2: #ffffff;
-      --color-surface-offset: #efece2;
-      --color-divider: #e0dcd0;
-      --color-border: #cfcabd;
-      --color-text: #1d1b15;
-      --color-text-muted: #5f5c52;
-      --color-text-faint: #8d8a7f;
-      --color-primary: #8a5a00;
-      --color-primary-hover: #6d4700;
-      --color-primary-active: #543700;
-      --color-primary-ink: #fffdf7;
-      --color-success: #3f7a22;
-      --color-error: #a12c55;
+    :root:not([data-theme='dark']) {
+      --bg: #f4f0e5;
+      --bg-deep: #eae4d4;
+      --surface: #fdfbf5;
+      --surface-2: #f8f4e9;
+      --surface-3: #f0ebdd;
+      --line: #ded7c5;
+      --line-bright: #c9c0a9;
+      --ink: #1a1811;
+      --ink-soft: #55514a;
+      --ink-faint: #8b8574;
+      --amber: #9a6209;
+      --amber-deep: #7a4c05;
+      --amber-ink: #fffdf6;
+      --mint: #227a4a;
+      --rose: #a63050;
+      --glow: 0 0 0 1px rgba(154, 98, 9, 0.12), 0 24px 60px -34px rgba(154, 98, 9, 0.35);
+      --shadow: 0 18px 44px -30px rgba(60, 48, 20, 0.45);
+      --grad-surface: linear-gradient(165deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 55%);
     }
   }
 
@@ -88,347 +92,840 @@
     text-size-adjust: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
   }
 
   body {
     min-height: 100dvh;
-    font-family: 'Work Sans', 'Helvetica Neue', sans-serif;
+    font-family: 'Work Sans', 'Helvetica Neue', system-ui, sans-serif;
     font-size: var(--text-base);
-    line-height: 1.6;
-    color: var(--color-text);
-    background:
-      radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in oklab, var(--color-primary) 12%, transparent), transparent),
-      var(--color-bg);
-    padding: var(--space-8) var(--space-4) var(--space-16);
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--ink);
+    background: var(--bg);
+    overflow-x: hidden;
+    position: relative;
   }
 
-  .wrap { max-width: var(--content-narrow); margin: 0 auto; }
+  /* ambient light */
+  .aurora {
+    position: fixed;
+    inset: -20vh -10vw auto -10vw;
+    height: 90vh;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(45% 55% at 22% 18%, rgba(247, 187, 71, 0.16), transparent 70%),
+      radial-gradient(40% 50% at 82% 8%, rgba(247, 187, 71, 0.07), transparent 72%);
+    filter: blur(10px);
+    animation: drift 24s ease-in-out infinite alternate;
+  }
 
-  header { margin-bottom: var(--space-10); }
+  @keyframes drift {
+    from { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+    to { transform: translate3d(2%, 1.5%, 0) scale(1.06); }
+  }
 
-  .eyebrow {
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme='dark']) .aurora {
+      background:
+        radial-gradient(45% 55% at 20% 12%, rgba(154, 98, 9, 0.13), transparent 70%),
+        radial-gradient(40% 50% at 84% 6%, rgba(154, 98, 9, 0.06), transparent 72%);
+    }
+  }
+
+  .shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: var(--shell);
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-5) var(--space-16);
+  }
+
+  /* top bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: var(--space-12);
+  }
+
+  .wordmark {
     font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+  }
+
+  .wordmark span { color: var(--amber); }
+
+  .svc {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: 'JetBrains Mono', monospace;
     font-size: var(--text-xs);
-    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color var(--fast), color var(--fast);
+  }
+
+  .svc:hover { border-color: var(--line-bright); color: var(--ink-soft); }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: var(--ink-faint);
+    box-shadow: 0 0 0 0 rgba(134, 227, 168, 0.5);
+    transition: background var(--fast);
+  }
+
+  .dot.ok { background: var(--mint); box-shadow: 0 0 10px 0 rgba(134, 227, 168, 0.45); }
+  .dot.bad { background: var(--rose); }
+  .dot.busy { background: var(--amber); animation: pulse 1.2s ease-in-out infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  /* hero */
+  .hero { margin-bottom: var(--space-12); }
+
+  .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--color-primary);
-    margin-bottom: var(--space-3);
+    color: var(--amber);
+    margin-bottom: var(--space-4);
   }
 
   h1 {
     font-family: 'Instrument Serif', Georgia, serif;
     font-weight: 400;
-    font-size: var(--text-xl);
-    line-height: 1.1;
-    letter-spacing: -0.01em;
+    font-size: var(--text-2xl);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
     text-wrap: balance;
+    max-width: 18ch;
   }
 
-  h1 em { font-style: italic; color: var(--color-primary); }
+  h1 em {
+    font-style: italic;
+    color: var(--amber);
+    text-shadow: 0 0 40px rgba(247, 187, 71, 0.35);
+  }
 
   .lede {
-    margin-top: var(--space-3);
-    color: var(--color-text-muted);
-    max-width: 60ch;
+    margin-top: var(--space-5);
+    color: var(--ink-soft);
+    max-width: 56ch;
+    font-weight: 300;
   }
 
-  .card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
+  /* panels */
+  .panel {
+    position: relative;
+    background: var(--surface);
+    background-image: var(--grad-surface);
+    border: 1px solid var(--line);
     border-radius: var(--radius-xl);
-    padding: var(--space-6);
+    padding: var(--space-8);
     margin-bottom: var(--space-5);
+    box-shadow: var(--shadow);
   }
 
-  .card h2 {
+  .panel[hidden] { display: none; }
+
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
+  .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    color: var(--amber);
+    border: 1px solid rgba(247, 187, 71, 0.35);
+    border-radius: var(--radius-full);
+    padding: 0.1em 0.6em;
+    line-height: 1.8;
+  }
+
+  h2 {
     font-size: var(--text-lg);
     font-weight: 500;
     letter-spacing: -0.01em;
-    margin-bottom: var(--space-2);
   }
 
-  .card p.hint {
-    color: var(--color-text-muted);
+  .hint {
+    color: var(--ink-soft);
     font-size: var(--text-sm);
-    max-width: 62ch;
+    max-width: 58ch;
+    font-weight: 300;
   }
 
-  .step {
-    display: inline-flex;
+  /* recorder */
+  .console {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-6);
     align-items: center;
-    justify-content: center;
-    width: 1.6em;
-    height: 1.6em;
-    margin-right: var(--space-2);
-    border-radius: var(--radius-full);
-    background: color-mix(in oklab, var(--color-primary) 18%, transparent);
-    color: var(--color-primary);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: var(--text-sm);
-    vertical-align: 0.08em;
+    margin-top: var(--space-6);
   }
 
-  label.field {
-    display: block;
+  .record {
+    position: relative;
+    width: 104px;
+    height: 104px;
+    border-radius: var(--radius-full);
+    border: 1px solid rgba(247, 187, 71, 0.5);
+    background: radial-gradient(circle at 50% 35%, rgba(247, 187, 71, 0.28), rgba(247, 187, 71, 0.04) 70%);
+    color: var(--amber);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform var(--fast), box-shadow var(--fast), background var(--fast);
+    flex-shrink: 0;
+  }
+
+  .record:hover:not(:disabled) { box-shadow: var(--glow); }
+  .record:active:not(:disabled) { transform: scale(0.97); }
+  .record:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .record .label {
     font-family: 'JetBrains Mono', monospace;
     font-size: var(--text-xs);
-    letter-spacing: 0.06em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-text-faint);
-    margin-bottom: var(--space-2);
   }
 
-  input[type='url'], input[type='range'] { width: 100%; }
-
-  input[type='range'] {
-    accent-color: var(--color-primary);
-    height: 1.5rem;
-    cursor: pointer;
+  .record .ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: var(--radius-full);
+    border: 1px solid rgba(247, 187, 71, 0.35);
+    transform: scale(1);
+    transition: transform 90ms linear, opacity 200ms linear;
+    opacity: 0.5;
   }
 
-  input[type='url'] {
-    background: var(--color-surface-offset);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: var(--space-3) var(--space-4);
+  .record.live { background: radial-gradient(circle at 50% 35%, rgba(247, 187, 71, 0.55), rgba(247, 187, 71, 0.1) 70%); }
+  .record.live .ring { opacity: 1; }
+
+  .record.armed .label::after { content: '…'; }
+
+  .scope-wrap {
+    min-width: 0;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background: var(--bg-deep);
+    padding: var(--space-3);
+    height: 112px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  canvas.scope { width: 100%; height: 56px; display: block; }
+
+  .scope-meta {
+    display: flex;
+    justify-content: space-between;
     font-family: 'JetBrains Mono', monospace;
-    font-size: var(--text-sm);
-    color: var(--color-text);
-    transition: border-color var(--transition-interactive);
+    font-size: var(--text-xs);
+    color: var(--ink-faint);
   }
 
-  input[type='url']:focus { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  .scope-meta b { color: var(--amber); font-weight: 500; }
 
-  .row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-top: var(--space-4); }
+  .takes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+  }
 
-  button {
+  .take {
+    border: 1px dashed var(--line-bright);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-2);
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    color: var(--ink-faint);
+    transition: border-color var(--slow), color var(--slow), background var(--slow);
+  }
+
+  .take.done {
+    border-style: solid;
+    border-color: rgba(134, 227, 168, 0.45);
+    color: var(--mint);
+    background: rgba(134, 227, 168, 0.06);
+  }
+
+  .take.now {
+    border-color: rgba(247, 187, 71, 0.6);
+    color: var(--amber);
+  }
+
+  /* buttons */
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-5); }
+
+  button, .button {
+    font: inherit;
     font-size: var(--text-sm);
     font-weight: 500;
     padding: var(--space-3) var(--space-5);
     border-radius: var(--radius-full);
     border: 1px solid transparent;
     cursor: pointer;
-    transition: background var(--transition-interactive), color var(--transition-interactive), border-color var(--transition-interactive), opacity var(--transition-interactive);
-  }
-
-  button.primary { background: var(--color-primary); color: var(--color-primary-ink); }
-  button.primary:hover:not(:disabled) { background: var(--color-primary-hover); }
-  button.ghost {
-    background: transparent;
-    border-color: var(--color-border);
-    color: var(--color-text);
-  }
-  button.ghost:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); }
-  button.danger { background: transparent; border-color: var(--color-border); color: var(--color-text-muted); }
-  button.danger:hover:not(:disabled) { color: var(--color-error); border-color: var(--color-error); }
-  button:disabled { opacity: 0.4; cursor: not-allowed; }
-  button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
-
-  .meter {
-    position: relative;
-    height: 8px;
-    margin-top: var(--space-4);
-    border-radius: var(--radius-full);
-    background: var(--color-surface-offset);
-    overflow: hidden;
-  }
-
-  .meter .fill {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 0%;
-    background: linear-gradient(90deg, var(--color-primary-active), var(--color-primary));
-    border-radius: var(--radius-full);
-    transition: width 80ms linear;
-  }
-
-  .status {
-    margin-top: var(--space-3);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: var(--text-xs);
-    color: var(--color-text-muted);
-    min-height: 1.6em;
-  }
-
-  .status.error { color: var(--color-error); }
-  .status.good { color: var(--color-success); }
-
-  .takes {
-    display: flex;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
     gap: var(--space-2);
-    margin-top: var(--space-4);
+    transition: background var(--fast), color var(--fast), border-color var(--fast), transform var(--fast);
   }
 
-  .take {
-    flex: 1;
-    border: 1px dashed var(--color-border);
-    border-radius: var(--radius-md);
-    padding: var(--space-3);
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button:focus-visible, .button:focus-visible, input:focus-visible, .svc:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 3px;
+  }
+
+  .primary {
+    background: var(--amber);
+    color: var(--amber-ink);
+    box-shadow: 0 10px 30px -14px rgba(247, 187, 71, 0.7);
+  }
+
+  .primary:hover:not(:disabled) { background: #ffcf6d; }
+
+  .ghost {
+    background: transparent;
+    border-color: var(--line-bright);
+    color: var(--ink-soft);
+  }
+
+  .ghost:hover:not(:disabled) { border-color: var(--amber); color: var(--amber); }
+
+  .quiet {
+    background: transparent;
+    color: var(--ink-faint);
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+  }
+
+  .quiet:hover:not(:disabled) { color: var(--rose); }
+
+  /* status line */
+  .status {
+    margin-top: var(--space-4);
     font-family: 'JetBrains Mono', monospace;
     font-size: var(--text-xs);
-    color: var(--color-text-faint);
-    text-align: center;
+    color: var(--ink-faint);
+    min-height: 1.7em;
+    line-height: 1.7;
   }
 
-  .take.done {
-    border-style: solid;
-    border-color: color-mix(in oklab, var(--color-success) 50%, var(--color-border));
-    color: var(--color-success);
-    background: color-mix(in oklab, var(--color-success) 8%, transparent);
+  .status.good { color: var(--mint); }
+  .status.error { color: var(--rose); }
+
+  /* profile */
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-6);
+    align-items: start;
+    margin-top: var(--space-5);
   }
 
-  .verdict {
-    margin-top: var(--space-4);
-    padding: var(--space-5);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--color-border);
-    background: var(--color-surface-2);
-    display: none;
+  .fingerprint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    height: 104px;
+    padding: var(--space-4) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    position: relative;
   }
 
-  .verdict.show { display: block; }
+  .fingerprint::before {
+    content: '';
+    position: absolute;
+    left: var(--space-3);
+    right: var(--space-3);
+    top: 50%;
+    height: 1px;
+    background: color-mix(in oklab, var(--ink) 16%, transparent);
+  }
 
-  .verdict .score {
+  .fingerprint i {
+    position: relative;
+    flex: 1;
+    min-width: 2px;
+    border-radius: 1px;
+    background: linear-gradient(180deg, var(--amber), var(--amber-deep));
+    transform-origin: center;
+    transition: height var(--slow), background var(--slow);
+  }
+
+  .fingerprint i.neg {
+    background: linear-gradient(180deg, color-mix(in oklab, var(--ink) 42%, transparent), color-mix(in oklab, var(--ink) 26%, transparent));
+  }
+
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-6);
+    margin-top: var(--space-5);
+  }
+
+  .stat dt {
     font-family: 'JetBrains Mono', monospace;
-    font-size: var(--text-xl);
-    font-weight: 500;
-    line-height: 1;
-  }
-
-  .verdict .answer {
-    font-size: var(--text-lg);
-    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
     margin-bottom: var(--space-1);
   }
 
-  .verdict.match { border-color: color-mix(in oklab, var(--color-success) 45%, var(--color-border)); }
-  .verdict.match .score, .verdict.match .answer { color: var(--color-success); }
-  .verdict.nomatch { border-color: color-mix(in oklab, var(--color-error) 40%, var(--color-border)); }
-  .verdict.nomatch .score, .verdict.nomatch .answer { color: var(--color-error); }
+  .stat dd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-base);
+    color: var(--ink);
+  }
+
+  .import-row {
+    margin-top: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .import-row .hint { font-size: var(--text-xs); }
+
+  .file-import {
+    position: relative;
+    overflow: hidden;
+    display: inline-block;
+  }
+
+  .file-import input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* verdict */
+  .verdict {
+    margin-top: var(--space-6);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background: var(--bg-deep);
+    display: none;
+  }
+
+  .verdict.show { display: grid; grid-template-columns: auto 1fr; gap: var(--space-6); align-items: center; }
+
+  .gauge { width: 210px; height: 118px; overflow: visible; }
+
+  .gauge-track, .gauge-value { fill: none; stroke-width: 8; stroke-linecap: round; }
+  .gauge-track { stroke: color-mix(in oklab, var(--ink) 30%, transparent); }
+  .gauge-value { stroke: var(--amber); transition: stroke-dashoffset 900ms var(--ease), stroke 400ms linear; }
+  .gauge-tick { stroke: color-mix(in oklab, var(--ink) 60%, transparent); stroke-width: 2; stroke-dasharray: 2 3; }
+
+  .verdict.match .gauge-value { stroke: var(--mint); }
+  .verdict.nomatch .gauge-value { stroke: var(--rose); }
+
+  .verdict-body { min-width: 0; }
+
+  .verdict-answer {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: var(--text-lg);
+    line-height: 1.2;
+    margin-bottom: var(--space-2);
+  }
+
+  .verdict.match .verdict-answer { color: var(--mint); }
+  .verdict.nomatch .verdict-answer { color: var(--rose); }
+
+  .verdict-score {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xl);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .verdict-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    color: var(--ink-faint);
+    margin-top: var(--space-2);
+  }
 
   dl.detail {
     display: grid;
     grid-template-columns: auto 1fr;
     gap: var(--space-2) var(--space-4);
-    margin-top: var(--space-4);
+    margin-top: var(--space-5);
     font-family: 'JetBrains Mono', monospace;
     font-size: var(--text-xs);
+    grid-column: 1 / -1;
   }
 
-  dl.detail dt { color: var(--color-text-faint); }
-  dl.detail dd { color: var(--color-text); }
+  dl.detail dt { color: var(--ink-faint); }
+  dl.detail dd { color: var(--ink); }
 
-  .profile-note {
-    margin-top: var(--space-4);
-    padding: var(--space-4);
-    border-radius: var(--radius-md);
-    background: var(--color-surface-offset);
-    border-left: 2px solid var(--color-primary);
-    font-size: var(--text-sm);
-    color: var(--color-text-muted);
-    display: none;
-  }
+  /* threshold */
+  .threshold { margin-top: var(--space-6); }
 
-  .profile-note.show { display: block; }
-
-  .footer-note {
-    margin-top: var(--space-8);
-    font-size: var(--text-sm);
-    color: var(--color-text-muted);
-    border-top: 1px solid var(--color-divider);
-    padding-top: var(--space-5);
-  }
-
-  .footer-note h2 {
-    font-size: var(--text-sm);
+  .threshold-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
     font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--color-text-faint);
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
     margin-bottom: var(--space-3);
   }
 
-  .footer-note ul { margin: var(--space-3) 0 0 var(--space-5); }
-  .footer-note li { margin-bottom: var(--space-2); max-width: 68ch; }
+  .threshold-head b { color: var(--amber); font-size: var(--text-sm); }
 
-  a { color: var(--color-primary); }
+  input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 22px;
+    background: transparent;
+    cursor: pointer;
+  }
 
-  @media (max-width: 560px) {
-    .card { padding: var(--space-5); }
-    .row button { flex: 1 1 100%; }
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, var(--amber-deep), var(--amber));
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -7.5px;
+    border-radius: var(--radius-full);
+    background: var(--ink);
+    border: 2px solid var(--amber);
+    box-shadow: 0 0 0 4px rgba(247, 187, 71, 0.15);
+  }
+
+  input[type='range']::-moz-range-track {
+    height: 3px;
+    border-radius: var(--radius-full);
+    background: var(--amber-deep);
+  }
+
+  input[type='range']::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: var(--radius-full);
+    background: var(--ink);
+    border: 2px solid var(--amber);
+  }
+
+  /* endpoint */
+  details.service {
+    margin-top: var(--space-4);
+    border-top: 1px solid var(--line);
+    padding-top: var(--space-4);
+  }
+
+  details.service summary {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    color: var(--ink-faint);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  details.service summary::-webkit-details-marker { display: none; }
+  details.service summary::before {
+    content: '+';
+    color: var(--amber);
+    font-size: var(--text-sm);
+  }
+
+  details.service[open] summary::before { content: '−'; }
+  details.service summary:hover { color: var(--ink-soft); }
+
+  .endpoint-field { margin-top: var(--space-4); }
+
+  .endpoint-field label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    margin-bottom: var(--space-2);
+  }
+
+  input[type='url'] {
+    width: 100%;
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-sm);
+    color: var(--ink);
+    transition: border-color var(--fast);
+  }
+
+  input[type='url']:hover { border-color: var(--line-bright); }
+
+  /* notes */
+  .notes {
+    margin-top: var(--space-12);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--line);
+  }
+
+  .notes h2 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: var(--space-5);
+    font-weight: 400;
+  }
+
+  .notes ol { list-style: none; counter-reset: n; }
+
+  .notes li {
+    counter-increment: n;
+    position: relative;
+    padding-left: var(--space-8);
+    margin-bottom: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--ink-soft);
+    font-weight: 300;
+    max-width: 66ch;
+  }
+
+  .notes li::before {
+    content: counter(n, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 0.1em;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--text-xs);
+    color: var(--amber);
+    opacity: 0.75;
+  }
+
+  .notes strong { color: var(--ink); font-weight: 500; }
+
+  a { color: var(--amber); text-decoration-color: rgba(247, 187, 71, 0.4); }
+  a:hover { text-decoration-color: var(--amber); }
+
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0);
+    white-space: nowrap; border: 0;
+  }
+
+  @media (max-width: 620px) {
+    .shell { padding: var(--space-5) var(--space-4) var(--space-12); }
+    .panel { padding: var(--space-5); border-radius: var(--radius-lg); }
+    .console { grid-template-columns: 1fr; justify-items: center; gap: var(--space-4); }
+    .scope-wrap { width: 100%; }
+    h1 { font-size: clamp(2rem, 9vw, 2.8rem); }
+    .verdict.show { grid-template-columns: 1fr; justify-items: start; }
+    .gauge { width: 100%; max-width: 240px; height: auto; }
+    .fingerprint { height: 60px; gap: 2px; }
     dl.detail { grid-template-columns: 1fr; gap: var(--space-1); }
     dl.detail dd { margin-bottom: var(--space-2); }
+    .stats { gap: var(--space-3); }
+    .actions { width: 100%; }
+    .actions > button, .actions > .button { flex: 1 1 auto; justify-content: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aurora { animation: none; }
+    * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="eyebrow">WhisperGlow · voice enrolment</div>
-    <h1>Teach it your voice, then <em>check</em> whether it's you.</h1>
-    <p class="lede">Record three short takes. Each one is sent to the WhisperGlow service, which returns a 38-number fingerprint of your voice. The three are averaged into one profile that stays in this browser, and later recordings are scored against it.</p>
+<div class="aurora" aria-hidden="true"></div>
+<main class="shell">
+  <nav class="topbar">
+    <span class="wordmark">whisper<span>glow</span></span>
+    <button class="svc" id="svc" type="button" aria-describedby="svc-label">
+      <span class="dot" id="svc-dot" aria-hidden="true"></span>
+      <span id="svc-label">checking service</span>
+    </button>
+  </nav>
+
+  <header class="hero">
+    <p class="kicker">voice enrolment</p>
+    <h1>Keep a copy of your <em>voice</em>.</h1>
+    <p class="lede">Three short recordings become one fingerprint: 38 numbers that describe how your voice sits, not what you said. Save the file, and later recordings can be scored against it.</p>
   </header>
 
-  <section class="card" aria-labelledby="service-h">
-    <h2 id="service-h">The service</h2>
-    <p class="hint">The page runs on GitHub Pages, which serves files and nothing else, so all the audio analysis happens on the WhisperGlow service. Free instances sleep when idle, so the first request after a quiet spell can take half a minute.</p>
-    <div style="margin-top: var(--space-4)">
-      <label class="field" for="endpoint">Endpoint</label>
-      <input type="url" id="endpoint" value="https://whisperglow.onrender.com" spellcheck="false" autocomplete="off">
+  <section class="panel" aria-labelledby="h-enrol">
+    <div class="panel-head">
+      <span class="num">01</span>
+      <h2 id="h-enrol">Record three takes</h2>
     </div>
-    <div class="row">
-      <button class="ghost" id="ping">Test connection</button>
-      <span class="status" id="ping-status" role="status"></span>
-    </div>
-  </section>
+    <p class="hint">Speak normally for five seconds. Change the wording between takes and keep the microphone where it will be when you use this for real.</p>
 
-  <section class="card" aria-labelledby="enrol-h">
-    <h2 id="enrol-h"><span class="step">1</span>Record three takes</h2>
-    <p class="hint" id="enrol-hint">Speak normally for about four seconds. Vary the wording between takes, and keep the microphone where it will be when you use this for real.</p>
-    <div class="row">
-      <button class="primary" id="enrol-btn">Record take 1</button>
-      <button class="danger" id="reset-btn">Start over</button>
+    <div class="console">
+      <button class="record" id="enrol-btn" type="button">
+        <span class="ring" id="enrol-ring" aria-hidden="true"></span>
+        <span class="label" id="enrol-label">Record</span>
+      </button>
+      <div class="scope-wrap">
+        <canvas class="scope" id="enrol-scope" aria-hidden="true"></canvas>
+        <div class="scope-meta">
+          <span>take <b id="enrol-count">1</b> of 3</span>
+          <span><b id="enrol-clock">5.0</b>s</span>
+        </div>
+      </div>
     </div>
-    <div class="meter" aria-hidden="true"><div class="fill" id="enrol-meter"></div></div>
+
     <div class="takes" id="takes">
-      <div class="take" data-i="0">take 1</div>
-      <div class="take" data-i="1">take 2</div>
-      <div class="take" data-i="2">take 3</div>
+      <div class="take" data-i="0">take 01</div>
+      <div class="take" data-i="1">take 02</div>
+      <div class="take" data-i="2">take 03</div>
     </div>
-    <p class="status" id="enrol-status" role="status"></p>
-    <div class="profile-note" id="profile-note"></div>
+
+    <p class="status" id="enrol-status" role="status" aria-live="polite">Ready when you are.</p>
   </section>
 
-  <section class="card" aria-labelledby="check-h">
-    <h2 id="check-h"><span class="step">2</span>Check a recording against it</h2>
-    <p class="hint">One take, scored against the profile. The number is cosine similarity between two fingerprints: 1.000 is identical, and the threshold below is where the measurements put the balance point between same and different voices.</p>
-    <div class="row">
-      <button class="primary" id="check-btn" disabled>Record and check</button>
+  <section class="panel" id="panel-profile" aria-labelledby="h-profile" hidden>
+    <div class="panel-head">
+      <span class="num">02</span>
+      <h2 id="h-profile">Your profile</h2>
     </div>
-    <div class="meter" aria-hidden="true"><div class="fill" id="check-meter"></div></div>
-    <p class="status" id="check-status" role="status"></p>
-    <div style="margin-top: var(--space-4)">
-      <label class="field" for="match">Threshold <span id="match-value" style="color: var(--color-primary)">0.97</span></label>
-      <input type="range" id="match" min="0.80" max="0.995" step="0.005" value="0.97">
+    <p class="hint">This is the fingerprint, drawn as 38 bars: amber above zero, grey below. It stays in this browser until you save or replace it.</p>
+
+    <div class="profile-grid">
+      <div class="fingerprint" id="fingerprint" aria-hidden="true"></div>
     </div>
+
+    <dl class="stats" id="profile-stats"></dl>
+
+    <div class="actions">
+      <button class="primary" id="save-btn" type="button">Save profile file</button>
+      <button class="ghost" id="copy-btn" type="button">Copy for GodDive</button>
+      <button class="quiet" id="forget-btn" type="button">Forget profile</button>
+    </div>
+
+    <p class="status" id="profile-status" role="status" aria-live="polite"></p>
+
+    <div class="import-row">
+      <span class="file-import">
+        <button class="ghost" type="button" tabindex="-1" aria-hidden="true">Import a saved profile</button>
+        <input type="file" id="import-input" accept="application/json,.json" aria-label="Import a saved profile">
+      </span>
+      <span class="hint">Reads a profile file saved from this page, so a different browser or another device can use the same fingerprint.</span>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-check">
+    <div class="panel-head">
+      <span class="num">03</span>
+      <h2 id="h-check">Check a recording</h2>
+    </div>
+    <p class="hint">One take, scored against the profile. The number is cosine similarity between two fingerprints: 1.000 is the same audio, and the dashed line on the gauge is where the threshold sits.</p>
+
+    <div class="actions">
+      <button class="primary" id="check-btn" type="button" disabled>Record and check</button>
+    </div>
+
+    <p class="status" id="check-status" role="status" aria-live="polite">Record a profile first.</p>
+
     <div class="verdict" id="verdict">
-      <div class="answer" id="verdict-answer"></div>
-      <div class="score" id="verdict-score"></div>
+      <svg class="gauge" viewBox="0 0 220 130" aria-hidden="true">
+        <path class="gauge-track" d="M20 112 A 90 90 0 0 1 200 112" />
+        <path class="gauge-value" id="gauge-value" d="M20 112 A 90 90 0 0 1 200 112" />
+        <line class="gauge-tick" id="gauge-tick" x1="0" y1="0" x2="0" y2="0" />
+      </svg>
+      <div class="verdict-body">
+        <div class="verdict-answer" id="verdict-answer"></div>
+        <div class="verdict-score" id="verdict-score"></div>
+        <div class="verdict-sub" id="verdict-sub"></div>
+      </div>
       <dl class="detail" id="verdict-detail"></dl>
     </div>
+
+    <div class="threshold">
+      <div class="threshold-head">
+        <span>Threshold</span>
+        <b id="match-value">0.97</b>
+      </div>
+      <input type="range" id="match" min="0.80" max="0.995" step="0.005" value="0.97" aria-label="Similarity threshold">
+    </div>
   </section>
 
-  <section class="footer-note">
-    <h2>What this does and doesn't do</h2>
-    <ul>
-      <li>Nothing is uploaded anywhere except to the WhisperGlow service, which computes numbers and keeps nothing: no audio is stored on the server, and your profile lives in this browser's local storage.</li>
-      <li>This is enrolment, not training. Your three takes are averaged into one fingerprint; no model learns from them, and the engine is the same for everyone.</li>
-      <li>The threshold comes from measurements on fourteen recorded voices, where 0.969 was the point where the two kinds of mistake balanced. Your microphone, room and accent are not in that set, so watch the similarity numbers for a few checks and move the threshold if your own scores sit somewhere else.</li>
-      <li>It compares two recordings you supply. It does not identify anyone, and it should not be used as a security control: a recording can be replayed.</li>
-      <li>It describes a voice, it does not imitate one. Making audio that sounds like a particular person is speech synthesis, which needs a different model and a server to run it.</li>
-    </ul>
+  <section class="panel" aria-labelledby="h-service">
+    <div class="panel-head">
+      <span class="num">04</span>
+      <h2 id="h-service">The service</h2>
+    </div>
+    <p class="hint">This page is static: GitHub Pages serves files and nothing else, so every measurement happens on the WhisperGlow service. Free instances sleep when idle, and the first request after a quiet spell can take half a minute.</p>
+    <details class="service">
+      <summary>Endpoint</summary>
+      <div class="endpoint-field">
+        <label for="endpoint">Base address</label>
+        <input type="url" id="endpoint" value="https://whisperglow.onrender.com" spellcheck="false" autocomplete="off">
+      </div>
+    </details>
   </section>
-</div>
+
+  <section class="notes" aria-labelledby="h-notes">
+    <h2 id="h-notes">What this does and does not do</h2>
+    <ol>
+      <li><strong>Enrolment, not training.</strong> Three takes are averaged into one fingerprint. No model learns from your audio, and the engine is identical for everyone.</li>
+      <li><strong>Nothing is stored on the server.</strong> Audio is measured and discarded; the profile lives in this browser, or in the file you save.</li>
+      <li><strong>The threshold came from measurement.</strong> Across fourteen recorded voices the balance point was 0.969. Your microphone and room are not in that set, so watch your own scores and move the slider if they sit elsewhere.</li>
+      <li><strong>It compares, it does not identify.</strong> Two clips you supply, a similarity number. Not a security control: a recording can be replayed.</li>
+      <li><strong>It describes a voice, it does not imitate one.</strong> Making audio that sounds like a person is speech synthesis, which needs a different model and a server to run it.</li>
+    </ol>
+  </section>
+</main>
 
 <script>
 (function () {
@@ -437,32 +934,49 @@
   var TARGET_RATE = 16000;
   var TAKE_MS = 5000;
   var TAKES_NEEDED = 3;
-  var STORE_KEY = 'whisperglow.profile.v1';
+  var STORE_KEY = 'whisperglow.profile.v2';
   var ENDPOINT_KEY = 'whisperglow.endpoint.v1';
 
-  var endpointEl = document.getElementById('endpoint');
-  var pingBtn = document.getElementById('ping');
-  var pingStatus = document.getElementById('ping-status');
+  var $ = function (id) { return document.getElementById(id); };
 
-  var enrolBtn = document.getElementById('enrol-btn');
-  var resetBtn = document.getElementById('reset-btn');
-  var enrolMeter = document.getElementById('enrol-meter');
-  var enrolStatus = document.getElementById('enrol-status');
-  var takesEl = document.getElementById('takes');
-  var profileNote = document.getElementById('profile-note');
+  var endpointEl = $('endpoint');
+  var svcBtn = $('svc');
+  var svcDot = $('svc-dot');
+  var svcLabel = $('svc-label');
 
-  var checkBtn = document.getElementById('check-btn');
-  var checkMeter = document.getElementById('check-meter');
-  var checkStatus = document.getElementById('check-status');
-  var matchEl = document.getElementById('match');
-  var matchValue = document.getElementById('match-value');
-  var verdictEl = document.getElementById('verdict');
-  var verdictAnswer = document.getElementById('verdict-answer');
-  var verdictScore = document.getElementById('verdict-score');
-  var verdictDetail = document.getElementById('verdict-detail');
+  var enrolBtn = $('enrol-btn');
+  var enrolLabel = $('enrol-label');
+  var enrolRing = $('enrol-ring');
+  var enrolScope = $('enrol-scope');
+  var enrolClock = $('enrol-clock');
+  var enrolCount = $('enrol-count');
+  var enrolStatus = $('enrol-status');
+  var takesEl = $('takes');
+
+  var profilePanel = $('panel-profile');
+  var fingerprintEl = $('fingerprint');
+  var profileStats = $('profile-stats');
+  var profileStatus = $('profile-status');
+  var saveBtn = $('save-btn');
+  var copyBtn = $('copy-btn');
+  var forgetBtn = $('forget-btn');
+  var importInput = $('import-input');
+
+  var checkBtn = $('check-btn');
+  var checkStatus = $('check-status');
+  var verdictEl = $('verdict');
+  var verdictAnswer = $('verdict-answer');
+  var verdictScore = $('verdict-score');
+  var verdictSub = $('verdict-sub');
+  var verdictDetail = $('verdict-detail');
+  var gaugeValue = $('gauge-value');
+  var gaugeTick = $('gauge-tick');
+  var matchEl = $('match');
+  var matchValue = $('match-value');
 
   var takes = [];
   var busy = false;
+  var profile = null;
 
   function say(el, text, kind) {
     el.textContent = text || '';
@@ -473,54 +987,46 @@
     return endpointEl.value.trim().replace(/\/+$/, '');
   }
 
-  // ---- profile storage -----------------------------------------------------
+  function fmt(n, digits) {
+    return Number(n).toFixed(digits === undefined ? 2 : digits);
+  }
 
-  function loadProfile() {
+  // ---- storage -------------------------------------------------------------
+
+  function validProfile(p) {
+    return p && Array.isArray(p.fingerprint) && p.fingerprint.length === 38 &&
+      p.fingerprint.every(function (x) { return typeof x === 'number' && isFinite(x); });
+  }
+
+  function readStored() {
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return null;
       var p = JSON.parse(raw);
-      if (!p || !Array.isArray(p.fingerprint) || p.fingerprint.length !== 38) return null;
-      return p;
-    } catch (e) {
-      return null;
-    }
+      return validProfile(p) ? p : null;
+    } catch (e) { return null; }
   }
 
-  function saveProfile(p) {
+  function store(p) {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(p));
       return true;
-    } catch (e) {
-      return false;
-    }
+    } catch (e) { return false; }
   }
 
-  function showProfile(p) {
-    if (!p) {
-      profileNote.className = 'profile-note';
-      profileNote.textContent = '';
-      checkBtn.disabled = true;
-      return;
-    }
-    var when = new Date(p.created);
-    profileNote.className = 'profile-note show';
-    profileNote.textContent = 'Profile saved: ' + p.takes + ' takes, average pitch ' +
-      Math.round(p.pitch_hz) + ' Hz, ' + when.toLocaleDateString() + ' at ' +
-      when.toLocaleTimeString() + '. About ' + Math.round(p.snr_db) + ' dB signal to noise.';
-    checkBtn.disabled = false;
-    for (var i = 0; i < TAKES_NEEDED; i++) {
-      takesEl.children[i].className = 'take done';
-      takesEl.children[i].textContent = 'take ' + (i + 1) + ' ✓';
-    }
-    takes = [1, 2, 3];
-    enrolBtn.textContent = 'Record again to replace';
-  }
+  // ---- audio ---------------------------------------------------------------
 
-  // ---- audio capture -------------------------------------------------------
-
-  var audioCtx = null;
+  var ctx = null;
   var stream = null;
+
+  function ensureCtx() {
+    if (!ctx) {
+      var C = window.AudioContext || window.webkitAudioContext;
+      ctx = new C();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
 
   function ensureStream() {
     if (stream) return Promise.resolve(stream);
@@ -529,49 +1035,137 @@
     }
     return navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-    }).then(function (s) {
-      stream = s;
-      return s;
-    });
+    }).then(function (s) { stream = s; return s; });
   }
 
-  function record(meterEl) {
-    return ensureStream().then(function (s) {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      var source = audioCtx.createMediaStreamSource(s);
-      var node = audioCtx.createScriptProcessor(4096, 1, 1);
-      var chunks = [];
-      var started = audioCtx.currentTime;
-      var stopped = false;
+  // Draws the microphone level while it runs, so people can see they are being heard.
+  function scope(canvas, analyserRef) {
+    var c = canvas.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = canvas.clientWidth;
+    var h = canvas.clientHeight || 56;
+    canvas.width = Math.max(1, Math.floor(w * dpr));
+    canvas.height = Math.floor(h * dpr);
+    c.scale(dpr, dpr);
+    var bars = 48;
+    var values = new Float32Array(bars);
 
-      return new Promise(function (resolve, reject) {
+    function palette() {
+      var dark = matchMedia('(prefers-color-scheme: dark)').matches;
+      return { idle: dark ? '#3b362c' : '#c9c0a6', live: dark ? '#f7bb47' : '#9a6209' };
+    }
+
+    function draw(level) {
+      var colour = palette();
+      c.clearRect(0, 0, w, h);
+      for (var i = 0; i < bars; i++) {
+        values[i] = values[i] * 0.72 + level * (0.35 + 0.65 * Math.abs(Math.sin((i / bars) * Math.PI * 3.1 + level * 6))) * 0.28;
+        var v = Math.min(1, values[i]);
+        var bh = Math.max(1.5, v * (h - 8));
+        var bw = (w / bars) * 0.55;
+        var x = (i + 0.5) * (w / bars) - bw / 2;
+        c.fillStyle = v > 0.04 ? colour.live : colour.idle;
+        c.globalAlpha = v > 0.04 ? 0.55 + 0.45 * v : 0.5;
+        c.fillRect(x, (h - bh) / 2, bw, bh);
+      }
+      c.globalAlpha = 1;
+    }
+
+    function rest() {
+      var colour = palette();
+      c.clearRect(0, 0, w, h);
+      for (var i = 0; i < bars; i++) {
+        var wobble = 0.5 + 0.5 * Math.sin(i * 0.55);
+        var bh = 2 + wobble * 5;
+        var bw = (w / bars) * 0.55;
+        var x = (i + 0.5) * (w / bars) - bw / 2;
+        c.fillStyle = colour.idle;
+        c.globalAlpha = 0.55;
+        c.fillRect(x, (h - bh) / 2, bw, bh);
+      }
+      c.globalAlpha = 1;
+    }
+
+    rest();
+    return { draw: draw, rest: rest };
+  }
+
+  function measureLevel(analyser, buffer) {
+    analyser.getFloatTimeDomainData(buffer);
+    var sum = 0;
+    for (var i = 0; i < buffer.length; i++) sum += buffer[i] * buffer[i];
+    return Math.min(1, Math.sqrt(sum / buffer.length) * 7);
+  }
+
+  function capture(opts) {
+    var canvas = opts.canvas;
+    var ring = opts.ring;
+    var clockEl = opts.clock;
+    return ensureStream().then(function (s) {
+      var context = ensureCtx();
+      var source = context.createMediaStreamSource(s);
+      var node = context.createScriptProcessor(4096, 1, 1);
+      var silence = context.createGain();
+      silence.gain.value = 0;             // nothing routed to the speakers
+      node.connect(silence);
+      silence.connect(context.destination);
+      source.connect(node);
+
+      var analyser = context.createAnalyser();
+      analyser.fftSize = 2048;
+      source.connect(analyser);
+
+      var chunks = [];
+      var started = context.currentTime;
+      var stopped = false;
+      var frame = 0;
+      var levelBuffer = new Float32Array(analyser.fftSize);
+      var viz = canvas ? scope(canvas, analyser) : null;
+      var peak = 0;
+
+      return new Promise(function (resolve) {
+        function finish() {
+          if (stopped) return;
+          stopped = true;
+          if (frame) cancelAnimationFrame(frame);
+          try { node.disconnect(); } catch (e) {}
+          try { source.disconnect(); } catch (e) {}
+          try { analyser.disconnect(); } catch (e) {}
+          try { silence.disconnect(); } catch (e) {}
+          if (ring) ring.style.transform = 'scale(1)';
+          if (clockEl) clockEl.textContent = fmt(TAKE_MS / 1000, 1);
+          var total = chunks.reduce(function (n, ch) { return n + ch.length; }, 0);
+          var all = new Float32Array(total);
+          var at = 0;
+          chunks.forEach(function (ch) { all.set(ch, at); at += ch.length; });
+          resolve({ samples: all, rate: context.sampleRate, peak: peak });
+        }
+
         node.onaudioprocess = function (ev) {
           if (stopped) return;
           var input = ev.inputBuffer.getChannelData(0);
           chunks.push(new Float32Array(input));
-          var elapsed = audioCtx.currentTime - started;
-          var ratio = Math.min(1, elapsed * 1000 / TAKE_MS);
-          meterEl.style.width = (ratio * 100).toFixed(1) + '%';
+          var elapsed = context.currentTime - started;
+          var drained = 0;
+          for (var i = 0; i < input.length; i += 8) {
+            var a = Math.abs(input[i]);
+            if (a > peak) peak = a;
+            drained += a;
+          }
+          var level = measureLevel(analyser, levelBuffer);
+          if (ring) ring.style.transform = 'scale(' + (1 + level * 0.35).toFixed(3) + ')';
+          if (clockEl) clockEl.textContent = fmt(Math.max(0, (TAKE_MS - elapsed * 1000) / 1000), 1);
           if (elapsed * 1000 >= TAKE_MS) finish();
         };
 
-        function finish() {
+        function loop() {
           if (stopped) return;
-          stopped = true;
-          try { node.disconnect(); } catch (e) {}
-          try { source.disconnect(); } catch (e) {}
-          meterEl.style.width = '0%';
-          var total = chunks.reduce(function (n, c) { return n + c.length; }, 0);
-          var all = new Float32Array(total);
-          var at = 0;
-          chunks.forEach(function (c) { all.set(c, at); at += c.length; });
-          resolve({ samples: all, rate: audioCtx.sampleRate });
+          if (viz) viz.draw(measureLevel(analyser, levelBuffer));
+          frame = requestAnimationFrame(loop);
         }
+        loop();
 
-        node.connect(audioCtx.destination);
-        source.connect(node);
-        setTimeout(finish, TAKE_MS + 400);
+        setTimeout(finish, TAKE_MS + 900);
       });
     });
   }
@@ -619,11 +1213,10 @@
     return new Blob([view], { type: 'audio/wav' });
   }
 
-  // ---- talking to the service ---------------------------------------------
+  // ---- service -------------------------------------------------------------
 
   function call(path, blob) {
-    var url = base() + path;
-    return fetch(url, {
+    return fetch(base() + path, {
       method: 'POST',
       headers: { 'Content-Type': 'audio/wav' },
       body: blob
@@ -635,22 +1228,28 @@
         });
     }).catch(function (err) {
       if (err instanceof TypeError) {
-        throw new Error('Could not reach the service. It may be waking up, or the endpoint is wrong.');
+        throw new Error('Could not reach the service. It may be waking up, or the address is wrong.');
       }
       throw err;
     });
   }
 
-  function describe(result) {
-    return {
-      pitch_hz: result.pitch_hz,
-      snr_db: result.snr_db,
-      speakers: result.speakers,
-      speech_seconds: result.speech_seconds,
-      duration: result.duration,
-      fingerprint: result.fingerprint
-    };
+  function ping() {
+    svcDot.className = 'dot busy';
+    svcLabel.textContent = 'checking service';
+    fetch(base() + '/health')
+      .then(function (r) { return r.json(); })
+      .then(function (body) {
+        svcDot.className = 'dot ok';
+        svcLabel.textContent = body.engine + ' ' + body.version;
+      })
+      .catch(function () {
+        svcDot.className = 'dot bad';
+        svcLabel.textContent = 'service asleep';
+      });
   }
+
+  // ---- profile -------------------------------------------------------------
 
   function averageFingerprints(list) {
     var sum = new Array(38).fill(0);
@@ -662,171 +1261,351 @@
     return mean.map(function (x) { return x / norm; });
   }
 
-  // ---- enrolment -----------------------------------------------------------
-
-  function refreshTakes() {
-    for (var i = 0; i < TAKES_NEEDED; i++) {
-      var el = takesEl.children[i];
-      if (i < takes.length) {
-        el.className = 'take done';
-        el.textContent = 'take ' + (i + 1) + ' ✓';
-      } else {
-        el.className = 'take';
-        el.textContent = 'take ' + (i + 1);
-      }
-    }
-    enrolBtn.textContent = takes.length >= TAKES_NEEDED ? 'Record again to replace' : 'Record take ' + (takes.length + 1);
+  function drawFingerprint(fp) {
+    var max = Math.max.apply(null, fp.map(Math.abs)) || 1;
+    fingerprintEl.innerHTML = '';
+    fp.forEach(function (value) {
+      var bar = document.createElement('i');
+      var ratio = Math.sqrt(Math.abs(value) / max);
+      bar.style.height = Math.round(Math.max(6, ratio * 72)) + 'px';
+      if (value < 0) bar.className = 'neg';
+      fingerprintEl.appendChild(bar);
+    });
   }
 
-  function finishProfile() {
-    var pitch = takes.reduce(function (n, t) { return n + t.pitch_hz; }, 0) / takes.length;
-    var snr = takes.reduce(function (n, t) { return n + t.snr_db; }, 0) / takes.length;
-    var profile = {
-      created: new Date().toISOString(),
-      takes: takes.length,
-      pitch_hz: pitch,
-      snr_db: snr,
-      fingerprint: averageFingerprints(takes.map(function (t) { return t.fingerprint; }))
-    };
-    if (!saveProfile(profile)) {
-      say(enrolStatus, 'Recorded, but this browser refused to store the profile. Private windows often do.', 'error');
+  function renderProfile(p) {
+    profile = p;
+    if (!p) {
+      profilePanel.hidden = true;
+      checkBtn.disabled = true;
+      say(checkStatus, 'Record a profile first.');
       return;
     }
-    showProfile(profile);
-    say(enrolStatus, 'Profile saved from ' + takes.length + ' takes. Check a recording below.', 'good');
+    profilePanel.hidden = false;
+    drawFingerprint(p.fingerprint);
+    var created = p.created ? new Date(p.created) : null;
+    var rows = [
+      ['takes', p.takes || 3],
+      ['pitch', Math.round(p.pitch_hz) + ' Hz'],
+      ['signal to noise', Math.round(p.snr_db) + ' dB'],
+      ['saved', created ? created.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'this session']
+    ];
+    profileStats.innerHTML = '';
+    rows.forEach(function (row) {
+      var wrap = document.createElement('div');
+      wrap.className = 'stat';
+      var dt = document.createElement('dt');
+      dt.textContent = row[0];
+      var dd = document.createElement('dd');
+      dd.textContent = String(row[1]);
+      wrap.appendChild(dt);
+      wrap.appendChild(dd);
+      profileStats.appendChild(wrap);
+    });
+    checkBtn.disabled = false;
+    say(checkStatus, 'Ready to check a recording.');
   }
+
+  function profileFile(p) {
+    var payload = {
+      format: 'whisperglow.voice-profile',
+      version: 1,
+      label: p.label || '',
+      created: p.created,
+      takes: p.takes,
+      pitch_hz: Number(fmt(p.pitch_hz, 3)),
+      snr_db: Number(fmt(p.snr_db, 3)),
+      fingerprint: p.fingerprint.map(function (x) { return Number(fmt(x, 5)); })
+    };
+    return JSON.stringify(payload, null, 2);
+  }
+
+  function saveFile(p) {
+    var blob = new Blob([profileFile(p)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'whisperglow-voice-profile.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    say(profileStatus, 'Saved whisperglow-voice-profile.json. GodDive reads that file from its voice folder.', 'good');
+  }
+
+  function copyProfile(p) {
+    var text = profileFile(p);
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      say(profileStatus, ok ? 'Copied the profile JSON.' : 'Could not copy here; use Save profile file instead.', ok ? 'good' : 'error');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        say(profileStatus, 'Copied the profile JSON.', 'good');
+      }).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function importProfile(text) {
+    var parsed;
+    try { parsed = JSON.parse(text); } catch (e) {
+      say(profileStatus, 'That file is not JSON.', 'error');
+      return;
+    }
+    if (!validProfile(parsed)) {
+      say(profileStatus, 'No 38-number fingerprint in that file.', 'error');
+      return;
+    }
+    var normalised = {
+      created: parsed.created || new Date().toISOString(),
+      takes: parsed.takes || 3,
+      pitch_hz: parsed.pitch_hz || 0,
+      snr_db: parsed.snr_db || 0,
+      label: parsed.label || '',
+      fingerprint: parsed.fingerprint
+    };
+    if (!store(normalised)) {
+      say(profileStatus, 'This browser refused to store it. Private windows often do.', 'error');
+      return;
+    }
+    renderProfile(normalised);
+    say(profileStatus, 'Profile imported.', 'good');
+    say(enrolStatus, 'A profile is loaded. Record three takes to replace it, or check a recording below.');
+    syncTakes();
+  }
+
+  function syncTakes() {
+    for (var i = 0; i < TAKES_NEEDED; i++) {
+      var el = takesEl.children[i];
+      var done = i < takes.length;
+      var current = !done && i === takes.length;
+      el.className = 'take' + (done ? ' done' : current ? ' now' : '');
+      el.textContent = 'take 0' + (i + 1) + (done ? ' ✓' : '');
+    }
+    enrolCount.textContent = String(Math.min(takes.length + 1, TAKES_NEEDED));
+    enrolLabel.textContent = takes.length >= TAKES_NEEDED ? 'Redo' : 'Record';
+  }
+
+  // ---- enrolment -----------------------------------------------------------
 
   enrolBtn.addEventListener('click', function () {
     if (busy) return;
+    if (takes.length >= TAKES_NEEDED) takes = [];
     busy = true;
-    var keep = takes.length >= TAKES_NEEDED;
-    if (keep) takes = [];
-    refreshTakes();
+    enrolBtn.classList.add('armed');
     enrolBtn.disabled = true;
-    resetBtn.disabled = true;
-    say(enrolStatus, 'Recording for five seconds. Speak now.');
-    record(enrolMeter).then(function (audio) {
-      var mono = resample(audio.samples, audio.rate);
-      say(enrolStatus, 'Sending ' + (mono.length / TARGET_RATE).toFixed(1) + ' s of audio to the service.');
-      return call('/v1/voice', encodeWav(mono, TARGET_RATE));
-    }).then(function (result) {
-      if (!result.fingerprint || result.fingerprint.length !== 38) {
-        throw new Error('the service replied without a fingerprint');
-      }
-      if (result.speech_seconds < 0.6) {
-        throw new Error('almost no speech found in that take (' + result.speech_seconds.toFixed(2) + ' s). Try again, a little closer to the microphone.');
-      }
-      takes.push(describe(result));
-      refreshTakes();
-      say(enrolStatus, 'Take ' + takes.length + ' of ' + TAKES_NEEDED + ': ' +
-        Math.round(result.pitch_hz) + ' Hz, ' + Math.round(result.snr_db) + ' dB signal to noise, ' +
-        result.speech_seconds.toFixed(1) + ' s of speech.', 'good');
-      if (takes.length >= TAKES_NEEDED) finishProfile();
-    }).catch(function (err) {
-      say(enrolStatus, err.message, 'error');
-    }).then(function () {
-      busy = false;
-      enrolBtn.disabled = false;
-      resetBtn.disabled = false;
-    });
+    syncTakes();
+    say(enrolStatus, 'Listening. Speak now.');
+    capture({ canvas: enrolScope, ring: enrolRing, clock: enrolClock })
+      .then(function (audio) {
+        var mono = resample(audio.samples, audio.rate);
+        if (audio.peak < 0.002 || mono.length < TARGET_RATE * 0.5) {
+          throw new Error('That recording came out almost silent. Check the microphone and try again.');
+        }
+        say(enrolStatus, 'Measuring take ' + (takes.length + 1) + '.');
+        return call('/v1/voice', encodeWav(mono, TARGET_RATE));
+      })
+      .then(function (result) {
+        if (!result.fingerprint || result.fingerprint.length !== 38) {
+          throw new Error('The service replied without a fingerprint.');
+        }
+        if (result.speech_seconds < 0.6) {
+          throw new Error('Almost no speech in that take (' + fmt(result.speech_seconds, 2) + 's). Try again, closer to the microphone.');
+        }
+        takes.push(result);
+        syncTakes();
+        say(enrolStatus, 'Take ' + takes.length + ' of ' + TAKES_NEEDED + ': ' + Math.round(result.pitch_hz) + ' Hz, ' +
+          Math.round(result.snr_db) + ' dB, ' + fmt(result.speech_seconds, 1) + 's of speech.', 'good');
+        if (takes.length >= TAKES_NEEDED) finishEnrolment();
+      })
+      .catch(function (err) {
+        say(enrolStatus, err.message, 'error');
+      })
+      .then(function () {
+        busy = false;
+        enrolBtn.disabled = false;
+        enrolBtn.classList.remove('armed');
+      });
   });
 
-  resetBtn.addEventListener('click', function () {
-    takes = [];
-    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
-    refreshTakes();
-    say(enrolStatus, 'Cleared. Record three takes to start again.');
-    showProfile(null);
-  });
+  function finishEnrolment() {
+    var next = {
+      created: new Date().toISOString(),
+      takes: takes.length,
+      pitch_hz: takes.reduce(function (n, t) { return n + t.pitch_hz; }, 0) / takes.length,
+      snr_db: takes.reduce(function (n, t) { return n + t.snr_db; }, 0) / takes.length,
+      label: '',
+      fingerprint: averageFingerprints(takes.map(function (t) { return t.fingerprint; }))
+    };
+    if (!store(next)) {
+      say(enrolStatus, 'Recorded, but this browser refused to store the profile. Private windows often do.', 'error');
+      return;
+    }
+    renderProfile(next);
+    say(enrolStatus, 'Profile built from three takes.', 'good');
+    profilePanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
 
   // ---- checking ------------------------------------------------------------
 
-  matchEl.addEventListener('input', function () {
-    matchValue.textContent = Number(matchEl.value).toFixed(2);
-  });
+  function gaugeFraction(similarity) {
+    return Math.max(0, Math.min(1, (similarity - 0.5) / 0.5));
+  }
+
+  function placeTick(threshold) {
+    var f = gaugeFraction(threshold);
+    var angle = Math.PI * (1 - f);
+    var cx = 110, cy = 112, r = 90;
+    var x1 = cx + Math.cos(angle) * (r - 13);
+    var y1 = cy - Math.sin(angle) * (r - 13);
+    var x2 = cx + Math.cos(angle) * (r + 9);
+    var y2 = cy - Math.sin(angle) * (r + 9);
+    gaugeTick.setAttribute('x1', fmt(x1, 1));
+    gaugeTick.setAttribute('y1', fmt(y1, 1));
+    gaugeTick.setAttribute('x2', fmt(x2, 1));
+    gaugeTick.setAttribute('y2', fmt(y2, 1));
+  }
+
+  function setGauge(similarity) {
+    var length = gaugeValue.getTotalLength();
+    gaugeValue.style.strokeDasharray = length;
+    gaugeValue.style.strokeDashoffset = length;
+    var f = gaugeFraction(similarity);
+    requestAnimationFrame(function () {
+      gaugeValue.style.strokeDashoffset = String(length * (1 - f));
+    });
+  }
 
   checkBtn.addEventListener('click', function () {
     if (busy) return;
-    var profile = loadProfile();
     if (!profile) {
-      say(checkStatus, 'No profile saved yet. Record three takes first.', 'error');
+      say(checkStatus, 'No profile yet. Record three takes or import one.', 'error');
       return;
     }
     busy = true;
     checkBtn.disabled = true;
     verdictEl.className = 'verdict';
-    say(checkStatus, 'Recording for five seconds. Speak now.');
-    record(checkMeter).then(function (audio) {
-      var mono = resample(audio.samples, audio.rate);
-      var query = '/v1/voice?verify=' + profile.fingerprint.map(function (x) { return x.toFixed(5); }).join(',') +
-        '&match=' + encodeURIComponent(Number(matchEl.value).toFixed(3));
-      say(checkStatus, 'Comparing with your profile.');
-      return call(query, encodeWav(mono, TARGET_RATE));
-    }).then(function (result) {
-      if (!result.comparison) throw new Error('the service did not return a comparison');
-      var c = result.comparison;
-      verdictEl.className = 'verdict show ' + (c.same_speaker ? 'match' : 'nomatch');
-      verdictAnswer.textContent = c.same_speaker ? 'This is you, by the numbers' : 'This does not match your profile';
-      verdictScore.textContent = c.similarity.toFixed(3);
-      verdictDetail.innerHTML = '';
-      [
-        ['threshold', Number(matchEl.value).toFixed(3)],
-        ['pitch', Math.round(result.pitch_hz) + ' Hz'],
-        ['profile pitch', Math.round(profile.pitch_hz) + ' Hz'],
-        ['signal to noise', Math.round(result.snr_db) + ' dB'],
-        ['speech found', result.speech_seconds.toFixed(2) + ' s of ' + result.duration.toFixed(1) + ' s'],
-        ['voices heard', result.speakers]
-      ].forEach(function (pair) {
-        var dt = document.createElement('dt');
-        dt.textContent = pair[0];
-        var dd = document.createElement('dd');
-        dd.textContent = String(pair[1]);
-        verdictDetail.appendChild(dt);
-        verdictDetail.appendChild(dd);
+    say(checkStatus, 'Listening. Speak now.');
+    capture({ canvas: null, ring: null, clock: null })
+      .then(function (audio) {
+        var mono = resample(audio.samples, audio.rate);
+        if (audio.peak < 0.002) {
+          throw new Error('That recording came out almost silent. Check the microphone and try again.');
+        }
+        var query = '/v1/voice?verify=' + profile.fingerprint.map(function (x) { return fmt(x, 5); }).join(',') +
+          '&match=' + encodeURIComponent(fmt(matchEl.value, 3));
+        say(checkStatus, 'Comparing against your profile.');
+        return call(query, encodeWav(mono, TARGET_RATE));
+      })
+      .then(function (result) {
+        if (!result.comparison) throw new Error('The service did not return a comparison.');
+        var c = result.comparison;
+        var matched = !!c.same_speaker;
+        verdictEl.className = 'verdict show ' + (matched ? 'match' : 'nomatch');
+        verdictAnswer.textContent = matched ? 'That is your voice' : 'That does not match';
+        verdictScore.textContent = fmt(c.similarity, 3);
+        verdictSub.textContent = 'cosine similarity · threshold ' + fmt(matchEl.value, 3);
+        setGauge(c.similarity);
+        placeTick(Number(matchEl.value));
+        verdictDetail.innerHTML = '';
+        [
+          ['pitch', Math.round(result.pitch_hz) + ' Hz'],
+          ['profile pitch', Math.round(profile.pitch_hz) + ' Hz'],
+          ['signal to noise', Math.round(result.snr_db) + ' dB'],
+          ['speech found', fmt(result.speech_seconds, 2) + 's of ' + fmt(result.duration, 1) + 's'],
+          ['voices heard', result.speakers]
+        ].forEach(function (pair) {
+          var dt = document.createElement('dt');
+          dt.textContent = pair[0];
+          var dd = document.createElement('dd');
+          dd.textContent = String(pair[1]);
+          verdictDetail.appendChild(dt);
+          verdictDetail.appendChild(dd);
+        });
+        say(checkStatus, 'Compared.', 'good');
+      })
+      .catch(function (err) {
+        say(checkStatus, err.message, 'error');
+      })
+      .then(function () {
+        busy = false;
+        checkBtn.disabled = false;
       });
-      say(checkStatus, 'Compared.', 'good');
-    }).catch(function (err) {
-      say(checkStatus, err.message, 'error');
-    }).then(function () {
-      busy = false;
-      checkBtn.disabled = false;
-    });
   });
 
-  // ---- connection test -----------------------------------------------------
-
-  pingBtn.addEventListener('click', function () {
-    pingBtn.disabled = true;
-    say(pingStatus, 'Knocking. A sleeping instance can take half a minute to wake.');
-    fetch(base() + '/health')
-      .then(function (r) { return r.json(); })
-      .then(function (b) {
-        say(pingStatus, 'Awake: ' + b.engine + ' ' + b.version, 'good');
-      })
-      .catch(function () {
-        say(pingStatus, 'No answer. Check the address, or wait and try again.', 'error');
-      })
-      .then(function () { pingBtn.disabled = false; });
+  matchEl.addEventListener('input', function () {
+    matchValue.textContent = fmt(matchEl.value, 2);
+    placeTick(Number(matchEl.value));
   });
+
+  // ---- buttons -------------------------------------------------------------
+
+  saveBtn.addEventListener('click', function () {
+    if (profile) saveFile(profile);
+  });
+
+  copyBtn.addEventListener('click', function () {
+    if (profile) copyProfile(profile);
+  });
+
+  forgetBtn.addEventListener('click', function () {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    takes = [];
+    profile = null;
+    renderProfile(null);
+    syncTakes();
+    say(enrolStatus, 'Profile forgotten. Record three takes to start again.');
+    say(profileStatus, '');
+  });
+
+  importInput.addEventListener('change', function () {
+    var file = importInput.files && importInput.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () { importProfile(String(reader.result)); };
+    reader.onerror = function () { say(profileStatus, 'Could not read that file.', 'error'); };
+    reader.readAsText(file);
+    importInput.value = '';
+  });
+
+  svcBtn.addEventListener('click', ping);
 
   endpointEl.addEventListener('change', function () {
     try { localStorage.setItem(ENDPOINT_KEY, base()); } catch (e) {}
+    ping();
   });
 
   // ---- start ---------------------------------------------------------------
 
   try {
-    var saved = localStorage.getItem(ENDPOINT_KEY);
-    if (saved) endpointEl.value = saved;
+    var savedEndpoint = localStorage.getItem(ENDPOINT_KEY);
+    if (savedEndpoint) endpointEl.value = savedEndpoint;
   } catch (e) {}
 
-  var existing = loadProfile();
-  if (existing) {
-    showProfile(existing);
-    say(enrolStatus, 'A profile from an earlier visit is loaded. Record again to replace it, or check a recording below.');
+  placeTick(Number(matchEl.value));
+  matchValue.textContent = fmt(matchEl.value, 2);
+
+  var restored = readStored();
+  if (restored) {
+    renderProfile(restored);
+    say(enrolStatus, 'A saved profile is loaded. Record three takes to replace it, or check a recording below.');
   } else {
-    refreshTakes();
+    renderProfile(null);
+    say(enrolStatus, 'Ready when you are.');
   }
+  syncTakes();
+  scope(enrolScope);
+  ping();
 })();
 </script>
 </body>
